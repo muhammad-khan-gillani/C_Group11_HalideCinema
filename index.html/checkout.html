@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halide Cinema — Checkout</title>
+  <link rel="icon" type="image/png" href="assets/images/halide-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/checkout.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="Halide Cinema Home">
+        <img src="assets/images/halide-logo.png" alt="Halide Cinema" class="brand-logo" />
+        <span class="brand-sub">Cinema</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="contact.html" class="nav-link">Contact Us</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="header-search-btn" aria-label="Search movies on Home page" title="Search movies">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="bookings-btn" id="open-bookings-btn" aria-label="View your booked tickets">
+          <span>My Bookings</span>
+          <span class="bookings-count" id="bookings-count">0</span>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+      <a href="about.html" class="nav-link">About Us</a>
+      <a href="contact.html" class="nav-link">Contact Us</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Top Checkout Header & 4-Step Progress -->
+    <section class="checkout-top-band" aria-labelledby="checkout-heading">
+      <div class="container">
+        <div class="checkout-top-row">
+          <div class="page-header">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>Halide Cinema &bull; Ticket Checkout</span>
+            </div>
+            <h1 class="page-title" id="checkout-heading">Checkout</h1>
+            <p class="page-lead">Review your screening details and enter your contact info to lock in your seats.</p>
+          </div>
+
+          <div class="hold-timer-card" id="hold-timer-card" aria-live="polite">
+            <div class="hold-timer-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="hold-timer-text">
+              <span class="hold-timer-label">Seat Hold</span>
+              <strong class="hold-timer-value" id="hold-timer">10:00</strong>
+            </div>
+            <button type="button" class="hold-refresh-btn" id="hold-refresh-btn" hidden>Refresh</button>
+          </div>
+        </div>
+
+        <nav class="checkout-stepper" aria-label="Checkout progress">
+          <ol class="stepper-list">
+            <li class="stepper-item is-active" aria-current="step">
+              <span class="stepper-num">1</span>
+              <span class="stepper-label">Checkout</span>
+            </li>
+            <li class="stepper-connector" aria-hidden="true"></li>
+            <li class="stepper-item">
+              <span class="stepper-num">2</span>
+              <span class="stepper-label">Payment</span>
+            </li>
+            <li class="stepper-connector" aria-hidden="true"></li>
+            <li class="stepper-item">
+              <span class="stepper-num">3</span>
+              <span class="stepper-label">Verification</span>
+            </li>
+            <li class="stepper-connector" aria-hidden="true"></li>
+            <li class="stepper-item">
+              <span class="stepper-num">4</span>
+              <span class="stepper-label">Confirmed</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Main Checkout Workspace -->
+    <section class="page-section">
+      <div class="container">
+        <div class="checkout-layout">
+          <!-- Left: Guest Contact & Delivery Form -->
+          <div class="checkout-main">
+            <div class="checkout-card">
+              <div class="card-section-head">
+                <h2 class="section-title">Guest Details</h2>
+                <span class="section-hint">Step 1 of 4</span>
+              </div>
+              <p class="section-subcopy">Your QR pass and booking receipt will be delivered to the contact details below.</p>
+
+              <div class="form-alert-error" id="checkout-error-banner" role="alert" hidden>
+                Please check the highlighted fields below before continuing to payment.
+              </div>
+
+              <form id="checkout-form" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="checkout-name">
+                    Full Name <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="checkout-name"
+                    name="name"
+                    class="field-input"
+                    placeholder="e.g. Junaid Rehman"
+                    autocomplete="name"
+                    required
+                  />
+                  <span class="field-error" id="checkout-name-error" hidden></span>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="checkout-email">
+                      Email Address <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      id="checkout-email"
+                      name="email"
+                      class="field-input"
+                      placeholder="you@example.com"
+                      autocomplete="email"
+                      required
+                    />
+                    <span class="field-hint">E-ticket &amp; receipt sent here</span>
+                    <span class="field-error" id="checkout-email-error" hidden></span>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="checkout-phone">
+                      Phone Number <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      id="checkout-phone"
+                      name="phone"
+                      class="field-input"
+                      placeholder="e.g. 0300 1234567"
+                      autocomplete="tel"
+                      required
+                    />
+                    <span class="field-hint">Used for SMS gate alert &amp; JazzCash</span>
+                    <span class="field-error" id="checkout-phone-error" hidden></span>
+                  </div>
+                </div>
+
+                <!-- Ticket Delivery Preference -->
+                <div class="checkout-subsection">
+                  <span class="field-label">Ticket Delivery Method</span>
+                  <div class="delivery-grid" role="radiogroup" aria-label="Ticket delivery method">
+                    <label class="delivery-option selected">
+                      <input type="radio" name="delivery" value="email-sms" checked />
+                      <span class="delivery-title">Email &amp; SMS Pass</span>
+                      <span class="delivery-meta">Instant QR code</span>
+                    </label>
+                    <label class="delivery-option">
+                      <input type="radio" name="delivery" value="email-only" />
+                      <span class="delivery-title">Email Only</span>
+                      <span class="delivery-meta">PDF &amp; QR pass</span>
+                    </label>
+                    <label class="delivery-option">
+                      <input type="radio" name="delivery" value="box-office" />
+                      <span class="delivery-title">Box Office Pickup</span>
+                      <span class="delivery-meta">Collect at counter</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Optional Cinema Add-ons -->
+                <div class="checkout-subsection">
+                  <div class="subsection-row">
+                    <span class="field-label">Cinema Concessions</span>
+                    <span class="optional-tag">Optional</span>
+                  </div>
+                  <div class="addons-grid">
+                    <label class="addon-card" for="addon-popcorn">
+                      <input type="checkbox" id="addon-popcorn" class="addon-checkbox" data-addon-id="popcorn" data-addon-price="6.00" data-addon-name="Classic Popcorn & Drink" />
+                      <span class="addon-info">
+                        <span class="addon-title">Classic Popcorn &amp; Drink</span>
+                        <span class="addon-desc">Medium salted popcorn + chilled soda</span>
+                      </span>
+                      <span class="addon-price">+$6.00</span>
+                    </label>
+
+                    <label class="addon-card" for="addon-nachos">
+                      <input type="checkbox" id="addon-nachos" class="addon-checkbox" data-addon-id="nachos" data-addon-price="7.50" data-addon-name="Nachos & Soda Combo" />
+                      <span class="addon-info">
+                        <span class="addon-title">Nachos &amp; Soda Combo</span>
+                        <span class="addon-desc">Warm tortilla chips, cheese dip &amp; drink</span>
+                      </span>
+                      <span class="addon-price">+$7.50</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="checkout-actions">
+                  <a href="index.html" class="btn-secondary">
+                    &larr; Back to Movies
+                  </a>
+                  <button type="submit" class="btn-primary checkout-submit-btn" id="continue-payment-btn">
+                    <span>Continue to Payment</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Sticky Booking & Price Summary -->
+          <aside class="checkout-sidebar" aria-label="Booking summary">
+            <div class="summary-card">
+              <div class="summary-card-head">
+                <h2 class="summary-heading">Booking Summary</h2>
+                <button type="button" class="summary-edit-btn" id="toggle-demo-switcher" aria-expanded="false">
+                  Change Show
+                </button>
+              </div>
+
+              <!-- Optional Quick Show Switcher -->
+              <div class="screening-switcher" id="screening-switcher" hidden>
+                <div class="field-group">
+                  <label class="field-label" for="switcher-movie">Film</label>
+                  <select id="switcher-movie" class="field-input field-select"></select>
+                </div>
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="switcher-date">Date</label>
+                    <select id="switcher-date" class="field-input field-select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="switcher-time">Showtime</label>
+                    <select id="switcher-time" class="field-input field-select"></select>
+                  </div>
+                </div>
+                <div class="switcher-seat-row">
+                  <span class="field-label">Seats</span>
+                  <div class="seat-qty-controls">
+                    <button type="button" class="qty-btn" id="seat-qty-minus" aria-label="Remove one seat">&minus;</button>
+                    <span class="qty-value" id="seat-qty-value">2</span>
+                    <button type="button" class="qty-btn" id="seat-qty-plus" aria-label="Add one seat">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="booking-movie-bar">
+                <img src="" alt="" class="booking-thumb" id="summary-poster" />
+                <div class="booking-movie-info">
+                  <div class="booking-badge-row">
+                    <span class="summary-format-badge" id="summary-badge">PG-13 &bull; IMAX</span>
+                  </div>
+                  <h3 class="booking-movie-name" id="summary-movie-title">Solaris Nine</h3>
+                  <div class="booking-movie-meta" id="summary-movie-meta">Today &bull; 5:30 PM &bull; Screen 1 (IMAX)</div>
+                </div>
+              </div>
+
+              <div class="summary-seats-block">
+                <div class="summary-seats-head">
+                  <span class="summary-block-label">Selected Seats</span>
+                  <span class="seats-count-label" id="summary-seats-count">2 tickets</span>
+                </div>
+                <div class="seat-chips" id="summary-seat-chips"></div>
+              </div>
+
+              <!-- Promo Code -->
+              <div class="promo-section">
+                <label class="summary-block-label" for="promo-code-input">Promo Code</label>
+                <div class="promo-input-row">
+                  <input
+                    type="text"
+                    id="promo-code-input"
+                    class="field-input promo-input"
+                    placeholder="Try HALIDE10 or MOVIE5"
+                    autocomplete="off"
+                  />
+                  <button type="button" class="btn-secondary promo-apply-btn" id="apply-promo-btn">Apply</button>
+                </div>
+                <p class="promo-feedback" id="promo-feedback" hidden></p>
+              </div>
+
+              <!-- Itemized Receipt -->
+              <div class="receipt-box">
+                <div class="receipt-row">
+                  <span id="summary-tickets-label">Tickets (2 &times; $15.00)</span>
+                  <span id="summary-tickets-price">$30.00</span>
+                </div>
+                <div class="receipt-row" id="summary-addons-row" hidden>
+                  <span id="summary-addons-label">Concessions</span>
+                  <span id="summary-addons-price">$0.00</span>
+                </div>
+                <div class="receipt-row">
+                  <span>Booking Fee</span>
+                  <span id="summary-fee-price">$1.50</span>
+                </div>
+                <div class="receipt-row receipt-discount" id="summary-discount-row" hidden>
+                  <span id="summary-discount-label">Promo (HALIDE10)</span>
+                  <span id="summary-discount-price">-$3.00</span>
+                </div>
+              </div>
+
+              <div class="booking-summary-bar">
+                <span>Total Payable</span>
+                <strong class="total-amount" id="summary-total">$31.50</strong>
+              </div>
+
+              <ul class="trust-list">
+                <li>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>Instant QR e-ticket right after payment</span>
+                </li>
+                <li>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <span>Supports Credit / Debit Card &amp; JazzCash</span>
+                </li>
+                <li>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  <span>Free cancellation up to 2 hours before showtime</span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/images/halide-logo.png" alt="Halide" class="footer-logo" />
+        <span>&copy; 2026 Halide Cinema. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- My Bookings Modal (consistent with index.html) -->
+  <div class="modal-backdrop" id="my-bookings-modal" role="dialog" aria-modal="true" aria-labelledby="my-bookings-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="my-bookings-title">My Bookings</h3>
+        <button type="button" class="modal-close" id="close-my-bookings" aria-label="Close my bookings">&times;</button>
+      </div>
+      <div class="modal-body" id="my-bookings-body"></div>
+    </div>
+  </div>
+
+  <script src="js/global.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
