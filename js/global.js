@@ -5,6 +5,10 @@
   const CHECKOUT_DRAFT_KEY = "halide_checkout_draft_v1";
   const PAYMENT_RESULT_KEY = "halide_payment_result_v1";
 
+  // Automatically resolves root paths whether the current HTML page is in /pages/ or root
+  const IS_IN_PAGES_SUBFOLDER = /\/pages\/[^/]*$/.test(window.location.pathname);
+  const ROOT_PREFIX = IS_IN_PAGES_SUBFOLDER ? "../" : "";
+
   function formatMoney(amount) {
     return `$${Number(amount).toFixed(2)}`;
   }
@@ -44,8 +48,9 @@
   function highlightActiveNavLink() {
     const currentFile = window.location.pathname.split("/").pop() || "index.html";
     document.querySelectorAll(".nav-links .nav-link, .mobile-nav .nav-link").forEach((link) => {
-      const href = (link.getAttribute("href") || "").split("#")[0];
-      link.classList.toggle("active", Boolean(href) && href === currentFile);
+      const rawHref = (link.getAttribute("href") || "").split("#")[0];
+      const targetFile = rawHref.split("/").pop();
+      link.classList.toggle("active", Boolean(targetFile) && targetFile === currentFile);
     });
   }
 
@@ -60,7 +65,7 @@
         <div class="empty-state">
           <h3>No bookings yet</h3>
           <p>Complete your checkout and payment to see your confirmed tickets here.</p>
-          <a href="index.html" class="btn-primary">Browse Movies</a>
+          <a href="${ROOT_PREFIX}index.html" class="btn-primary">Browse Movies</a>
         </div>
       `;
     } else {
@@ -112,7 +117,7 @@
     const searchBtn = document.getElementById("header-search-btn");
     if (searchBtn) {
       searchBtn.addEventListener("click", () => {
-        window.location.href = "index.html#movie-search";
+        window.location.href = `${ROOT_PREFIX}index.html#movie-search`;
       });
     }
 
@@ -145,6 +150,7 @@
     BOOKINGS_STORAGE_KEY,
     CHECKOUT_DRAFT_KEY,
     PAYMENT_RESULT_KEY,
+    ROOT_PREFIX,
     formatMoney,
     escapeHtml,
     getBookings,
