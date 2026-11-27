@@ -1,135 +1,326 @@
-/* cinemas-pages.css – Page‑specific styles for Halide Cinema */
+/* Page-specific extensions for Cinemas, Cinema Details, and Showtimes
+   Complements styles.css (i263285 Light Mode Design System) without altering index.html */
 
-/* Cinemas list page */
-.cinema-card {
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-}
-.cinema-img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-}
-.cinema-name {
-  margin: 0.5rem 0 0.25rem;
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-.cinema-address {
-  margin: 0 0 0.5rem;
-  color: #555;
-  font-size: 0.9rem;
-}
-.cinema-card .btn-primary {
-  margin: 0.5rem auto 1rem;
-  width: fit-content;
-}
-
-/* Detail page */
-.detail-hero {
+.card-actions-row {
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 8px;
+}
+
+.card-actions-row .btn-primary,
+.card-actions-row .btn-secondary {
+  flex: 1 1 120px;
+  padding: 9px 12px;
+  font-size: 0.84375rem;
+}
+
+.branch-badge-row {
+  display: flex;
   align-items: center;
-  margin-bottom: 2rem;
-}
-.detail-img {
-  max-width: 100%;
-  width: 300px;
-  border-radius: 8px;
-}
-.detail-info h2 {
-  margin: 0 0 0.5rem;
-  font-size: 2rem;
-}
-.auditorium-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
-}
-.auditorium-card {
-  background: #fafafa;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  padding: 1rem;
-  text-align: center;
-}
-.private-hall form {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 320px;
-}
-.private-hall label {
-  display: flex;
-  flex-direction: column;
-  font-weight: 500;
-}
-.quote-result {
-  margin-top: 1rem;
-  font-weight: 600;
-  color: #2e7d32;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-/* Showtimes page */
-.showtime-hero {
-  margin-bottom: 1.5rem;
-  text-align: center;
+.city-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--yellow);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
-.filters {
-  margin-bottom: 1rem;
-  display: flex;
-  justify-content: flex-end;
+
+.save-branch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.date-section {
-  margin-bottom: 1rem;
+
+.save-branch-btn:hover {
+  border-color: var(--black);
+  background: var(--surface);
 }
-.time-grid {
+
+.save-branch-btn.saved {
+  background: var(--yellow-soft);
+  border-color: var(--black);
+}
+
+.format-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.time-slot {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.9rem;
-}
-.seat-map {
-  margin-top: 2rem;
-}
-.seats-grid {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 0.25rem;
-  max-width: 400px;
-  margin-bottom: 1rem;
-}
-.seat {
-  background: #e0e0e0;
-  border: none;
-  border-radius: 4px;
-  padding: 0.4rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-.seat.selected {
-  background: #1976d2;
-  color: #fff;
+  gap: 6px;
+  margin-bottom: 14px;
 }
 
-/* Responsive tweaks */
-@media (max-width: 600px) {
-  .detail-hero {
+.format-tag {
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.branch-meta-list {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.branch-meta-list strong {
+  color: var(--black);
+}
+
+/* Cinema Details Page */
+.details-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 36px;
+}
+
+.spec-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spec-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spec-card h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.spec-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.info-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 36px;
+}
+
+.info-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 20px;
+}
+
+.info-panel h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.info-panel ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-panel li strong {
+  color: var(--black);
+}
+
+/* Private Hall Quote & Form */
+.private-hall-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.quote-box {
+  border: 1px solid var(--black);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 20px;
+}
+
+.quote-box h3 {
+  margin: 0 0 12px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.quote-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.quote-row.total {
+  border-bottom: none;
+  padding-top: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--black);
+}
+
+.quote-discount {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.field-select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.field-select:focus {
+  border-color: var(--black);
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+}
+
+/* Promo Code Row inside Showtimes Booking Modal */
+.promo-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.promo-row .field-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.promo-apply-btn {
+  height: 42px;
+  margin-top: 23px;
+  white-space: nowrap;
+}
+
+.promo-feedback {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78125rem;
+  font-weight: 600;
+}
+
+.promo-feedback.success {
+  color: var(--success);
+}
+
+.promo-feedback.error {
+  color: var(--error);
+}
+
+.showtime-cinema-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--black);
+  background: var(--yellow-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+
+.form-error-banner {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--error);
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 0.84375rem;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .specs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .private-hall-layout,
+  .info-strip-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .specs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .promo-row {
     flex-direction: column;
-    align-items: stretch;
   }
-  .detail-img {
+
+  .promo-apply-btn {
+    margin-top: 0;
     width: 100%;
-  }
-  .seats-grid {
-    grid-template-columns: repeat(5, 1fr);
   }
 }
