@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halide Cinema — Seat Selection &amp; Ticket Booking</title>
+  <link rel="icon" type="image/png" href="assets/halide-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="seat-selection.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="Halide Cinema Home">
+        <img src="assets/halide-logo.png" alt="Halide Cinema" class="brand-logo" />
+        <span class="brand-sub">Cinema</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+        <a href="seat-selection.html" class="nav-link active" aria-current="page">Seat Selection</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="contact.html" class="nav-link">Contact Us</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="header-search-btn"
+          aria-label="Switch or search movies"
+          aria-expanded="false"
+          aria-controls="movie-switcher-drawer"
+          title="Switch movie"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="bookings-btn" id="open-bookings-btn" aria-label="View your booked tickets">
+          <span>My Bookings</span>
+          <span class="bookings-count" id="bookings-count">0</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+      <a href="seat-selection.html" class="nav-link active" aria-current="page">Seat Selection</a>
+      <a href="about.html" class="nav-link">About Us</a>
+      <a href="contact.html" class="nav-link">Contact Us</a>
+    </nav>
+
+    <div class="movie-switcher-drawer" id="movie-switcher-drawer" hidden>
+      <div class="container movie-switcher-inner">
+        <div class="search-form drawer-search-form">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="quick-movie-search" class="sr-only">Search another movie</label>
+            <input
+              type="search"
+              id="quick-movie-search"
+              class="search-input"
+              placeholder="Switch film by title, genre, or format..."
+              autocomplete="off"
+            />
+          </div>
+          <button type="button" class="btn-secondary drawer-close-btn" id="close-switcher-btn">Close</button>
+        </div>
+        <div class="quick-movie-pills" id="quick-movie-pills" role="list" aria-label="Available movies"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Flow Progress Strip -->
+    <section class="flow-banner" aria-label="Booking progress">
+      <div class="container">
+        <div class="flow-banner-top">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Halide Cineplex &bull; Interactive Seat Booking</span>
+          </div>
+          <a href="index.html" class="flow-back-home">&larr; All Movies</a>
+        </div>
+
+        <ol class="stepper" id="booking-stepper" aria-label="Booking steps">
+          <li class="stepper-item active" data-step-target="seats">
+            <span class="stepper-num">1</span>
+            <span class="stepper-label">Select Seats</span>
+          </li>
+          <li class="stepper-item" data-step-target="summary">
+            <span class="stepper-num">2</span>
+            <span class="stepper-label">Booking Summary</span>
+          </li>
+          <li class="stepper-item" data-step-target="secured">
+            <span class="stepper-num">3</span>
+            <span class="stepper-label">Seat Secured</span>
+          </li>
+          <li class="stepper-item" data-step-target="details">
+            <span class="stepper-num">4</span>
+            <span class="stepper-label">Your Details</span>
+          </li>
+          <li class="stepper-item" data-step-target="confirmed">
+            <span class="stepper-num">5</span>
+            <span class="stepper-label">Tickets</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="seat-flow-section">
+      <div class="container">
+        <!-- STEP 1: SEAT SELECTION -->
+        <div class="flow-view" id="view-seats" aria-labelledby="select-seat-heading">
+          <div class="section-header flow-title-row">
+            <div>
+              <h1 class="section-title" id="select-seat-heading">Select Seats</h1>
+              <p class="flow-subtitle">Choose your date, showtime, and seats. Click any yellow-highlighted or available seat icon to update your selection.</p>
+            </div>
+            <button type="button" class="btn-secondary switch-film-btn" id="open-switcher-inline">Switch Film</button>
+          </div>
+
+          <div class="seat-context-card" id="seat-context-card"></div>
+
+          <div class="hall-card">
+            <div class="screen-wrap" aria-hidden="true">
+              <div class="cinema-screen">SCREEN</div>
+              <span class="screen-caption">All eyes this way &bull; Front rows A–B are closest to screen</span>
+            </div>
+
+            <div class="seat-theater-layout">
+              <div class="seat-map-scroll">
+                <div class="seat-column-headers" id="seat-column-headers" aria-hidden="true"></div>
+                <div class="seat-map" id="seat-map" role="group" aria-label="Cinema seating map"></div>
+              </div>
+
+              <aside class="seat-legend-panel" aria-label="Seat status legend">
+                <h2 class="legend-heading">Seat Key</h2>
+                <div class="legend-stack" id="seat-legend"></div>
+                <div class="legend-note">
+                  Center aisle separates seats <strong>4</strong> and <strong>5</strong>. Maximum <strong>8 seats</strong> per booking.
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <div class="seat-action-bar" id="seat-action-bar">
+            <div class="seat-action-summary" id="seat-action-summary" aria-live="polite"></div>
+            <div class="seat-action-buttons">
+              <a href="index.html" class="btn-secondary">Back to Home</a>
+              <button type="button" class="btn-primary" id="continue-summary-btn" disabled>
+                Continue to Summary &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: BOOKING SUMMARY -->
+        <div class="flow-view" id="view-summary" aria-labelledby="booking-summary-heading" hidden>
+          <div class="section-header flow-title-row">
+            <div>
+              <h1 class="section-title" id="booking-summary-heading">Booking Summary</h1>
+              <p class="flow-subtitle">Verify your movie, cinema hall, showtime, and selected seats before reserving.</p>
+            </div>
+          </div>
+
+          <div class="summary-card" id="summary-card-content"></div>
+
+          <div class="flow-footer-actions">
+            <button type="button" class="btn-secondary" id="back-to-seats-btn">&larr; Edit Seats</button>
+            <button type="button" class="btn-primary" id="confirm-booking-btn">Confirm Booking &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: SEAT SECURED (HOLD CONFIRMATION) -->
+        <div class="flow-view" id="view-secured" aria-labelledby="seat-secured-heading" hidden>
+          <div class="status-panel" id="seat-secured-content"></div>
+        </div>
+
+        <!-- STEP 4: YOUR DETAILS & PAYMENT -->
+        <div class="flow-view" id="view-details" aria-labelledby="your-details-heading" hidden>
+          <div class="section-header flow-title-row">
+            <div>
+              <h1 class="section-title" id="your-details-heading">Your Details</h1>
+              <p class="flow-subtitle">Enter your contact details and pick a payment method to issue your cinema tickets.</p>
+            </div>
+          </div>
+
+          <div class="details-layout" id="details-layout"></div>
+        </div>
+
+        <!-- STEP 5: BOOKING CONFIRMED (ACTUAL TICKETS) -->
+        <div class="flow-view" id="view-confirmed" aria-labelledby="booking-confirmed-heading" hidden>
+          <div id="booking-confirmed-content"></div>
+        </div>
+
+        <!-- EDGE CASE: SHOWTIME NOT AVAILABLE -->
+        <div class="flow-view" id="view-soldout" aria-labelledby="soldout-heading" hidden>
+          <div class="status-panel" id="soldout-content"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/halide-logo.png" alt="Halide" class="footer-logo" />
+        <span>&copy; 2026 Halide Cinema. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="seat-selection.html">Seat Selection</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- My Bookings Modal -->
+  <div class="modal-backdrop" id="my-bookings-modal" role="dialog" aria-modal="true" aria-labelledby="my-bookings-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="my-bookings-title">My Bookings</h3>
+        <button type="button" class="modal-close" id="close-my-bookings" aria-label="Close my bookings">&times;</button>
+      </div>
+      <div class="modal-body" id="my-bookings-body"></div>
+    </div>
+  </div>
+
+  <script src="seat-selection.js"></script>
+</body>
+</html>
