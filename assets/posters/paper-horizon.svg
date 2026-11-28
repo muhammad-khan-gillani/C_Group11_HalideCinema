@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  <rect width="400" height="280" fill="#18181B"/>
+  <path d="M210 175 L285 45 L360 175 Z" fill="#FFCC00"/>
+  <path d="M248 175 L285 108 L322 175 Z" fill="#18181B"/>
+  <line x1="36" y1="220" x2="364" y2="220" stroke="#27272A" stroke-width="1"/>
+  <text x="36" y="54" fill="#A1A1AA" font-family="Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="3">OFFICIAL SELECTION</text>
+  <text x="36" y="198" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="0.5">PAPER HORIZON</text>
+  <text x="36" y="246" fill="#FFCC00" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">DRAMA • DOLBY ATMOS</text>
+</svg>

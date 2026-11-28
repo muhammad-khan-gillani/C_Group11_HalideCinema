@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Halide Cinema</title>
+  <link rel="icon" type="image/png" href="assets/halide-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="Halide Cinema Home">
+        <img src="assets/halide-logo.png" alt="Halide Cinema" class="brand-logo" />
+        <span class="brand-sub">Cinema</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+        <a href="my-bookings.html" class="nav-link">My Bookings</a>
+        <a href="login.html" class="nav-link active">Sign In</a>
+        <a href="register.html" class="nav-link">Register</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="index.html#movie-search" class="icon-btn" aria-label="Jump to movie search" title="Search movies">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
+
+        <a href="my-bookings.html" class="bookings-btn" aria-label="View your booked tickets">
+          <span>My Bookings</span>
+          <span class="bookings-count" id="bookings-count">0</span>
+        </a>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+      <a href="my-bookings.html" class="nav-link">My Bookings</a>
+      <a href="login.html" class="nav-link active">Sign In</a>
+      <a href="register.html" class="nav-link">Register</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="auth-section" aria-labelledby="login-heading">
+      <div class="container">
+        <div class="auth-card">
+          <div id="login-form-view">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>Halide Cinema Account</span>
+            </div>
+            <h1 class="auth-title" id="login-heading">Welcome Back</h1>
+            <p class="auth-subtitle">Sign in with your email and password to access your tickets.</p>
+
+            <div class="auth-error-badge" id="login-error-banner" role="alert" hidden>
+              <span class="auth-error-icon" aria-hidden="true">!</span>
+              <div>
+                <strong>Invalid Credentials</strong>
+                <div class="auth-error-detail" id="login-error-detail">Please check your email and password and try again.</div>
+              </div>
+            </div>
+
+            <form id="login-form" novalidate>
+              <div class="field-group">
+                <label class="field-label" for="login-email">Email</label>
+                <input
+                  type="email"
+                  id="login-email"
+                  class="field-input"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <span class="field-error" id="login-email-error" hidden></span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="login-password">Password</label>
+                <input
+                  type="password"
+                  id="login-password"
+                  class="field-input"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <span class="field-error" id="login-password-error" hidden></span>
+              </div>
+
+              <label class="checkbox-row" for="remember-me">
+                <input type="checkbox" id="remember-me" class="checkbox-input" />
+                <span>Remember Me</span>
+              </label>
+
+              <button type="submit" class="btn-primary auth-submit">Sign In</button>
+            </form>
+
+            <p class="auth-footer-text">
+              Don&rsquo;t have an account?
+              <a href="register.html" class="auth-link">Register</a>
+            </p>
+
+            <div class="auth-hint">
+              Demo account: <strong>guest@halidecinema.com</strong> / <strong>cinema123</strong>
+            </div>
+          </div>
+
+          <div class="confirm-card" id="login-success-view" hidden>
+            <div class="confirm-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h2 class="confirm-title">Welcome!</h2>
+            <p class="confirm-ref" id="login-success-subtitle">You are signed in to Halide Cinema.</p>
+
+            <div class="confirm-actions">
+              <a href="my-bookings.html" class="btn-primary">My Bookings</a>
+              <a href="index.html" class="btn-secondary">Browse Movies</a>
+              <button type="button" class="btn-secondary" id="logout-btn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/halide-logo.png" alt="Halide" class="footer-logo" />
+        <span>&copy; 2026 Halide Cinema. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="my-bookings.html">My Bookings</a>
+        <a href="login.html">Sign In</a>
+        <a href="register.html">Register</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
