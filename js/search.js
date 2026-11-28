@@ -2,13 +2,14 @@
  * ==========================================================================
  * Halide Cinema — Search Results Page Script (js/search.js)
  * ==========================================================================
+ * Aligned with i263285 light-mode design system.
  * Responsibilities:
  * 1. Read ?q= from URL and search across title, genre, cast, and language.
  * 2. Score and rank matches by relevance, highlighting matched terms safely.
  * 3. Display live result count ("Found N results") and 2-column movie cards.
  * 4. Handle empty queries with a search prompt + Now Showing movies.
  * 5. Handle zero-match queries without a dead end:
- *    "No results for 'x'", "Back to Movies", "Clear Search", quick genre chips,
+ *    "No results for 'x'", "Back to Movies", "Clear Search", quick genre pills,
  *    and "Other movies you may like" (6 Now Showing movies).
  * 6. Persist recent searches in localStorage as clickable chips.
  */
@@ -19,7 +20,6 @@
   const RECENT_SEARCHES_KEY = "halide_recent_searches";
   const MAX_RECENT_SEARCHES = 6;
 
-  // DOM References
   const pageSearchForm = document.getElementById("pageSearchForm");
   const pageSearchInput = document.getElementById("pageSearchInput");
   const recentSearchesBar = document.getElementById("recentSearchesBar");
@@ -35,16 +35,10 @@
   const clearSearchBtn = document.getElementById("clearSearchBtn");
   const noResultsRecommendedGrid = document.getElementById("noResultsRecommendedGrid");
 
-  /**
-   * Escapes special RegExp characters in user search tokens.
-   */
   function escapeRegExp(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
-  /**
-   * Safely highlights matching query tokens inside escaped HTML text.
-   */
   function highlightText(rawText, query) {
     const text = String(rawText || "");
     const tokens = query
@@ -65,16 +59,11 @@
     return parts
       .map(function (part, idx) {
         const safePart = window.HalideApp.escapeHtml(part);
-        // Odd indices from split(capturingGroup) are regex matches
         return idx % 2 === 1 ? '<mark class="halide-highlight">' + safePart + "</mark>" : safePart;
       })
       .join("");
   }
 
-  /**
-   * Computes a relevance score for a movie against the search query.
-   * Searches title, genre, cast, and language. Returns 0 if no match.
-   */
   function scoreMovie(movie, rawQuery) {
     const q = rawQuery.trim().toLowerCase();
     if (!q) return 0;
@@ -86,7 +75,6 @@
 
     let score = 0;
 
-    // Full phrase scoring
     if (title === q) score += 120;
     else if (title.startsWith(q)) score += 75;
     else if (title.includes(q)) score += 50;
@@ -99,7 +87,6 @@
 
     if (castJoined.includes(q)) score += 25;
 
-    // Multi-word token scoring (only if all tokens match somewhere across the 4 fields)
     const tokens = q.split(/\s+/).filter(Boolean);
     if (tokens.length > 1) {
       const combined = [title, genre, language, castJoined].join(" ");
@@ -117,7 +104,6 @@
       }
     }
 
-    // Small tie-breaker boost for higher-rated & Now Showing films
     if (score > 0) {
       score += movie.rating * 0.1 + (movie.status === "now" ? 0.5 : 0);
     }
@@ -125,9 +111,6 @@
     return score;
   }
 
-  /**
-   * Saves a non-empty search term to localStorage (case-insensitive deduplication).
-   */
   function saveRecentSearch(query) {
     const trimmed = query.trim();
     if (!trimmed) return;
@@ -143,9 +126,6 @@
     window.HalideApp.writeStorage(RECENT_SEARCHES_KEY, updated);
   }
 
-  /**
-   * Renders clickable recent search chips from localStorage.
-   */
   function renderRecentSearches() {
     const list = window.HalideApp.readStorage(RECENT_SEARCHES_KEY, []);
     if (!Array.isArray(list) || list.length === 0) {
@@ -158,7 +138,7 @@
     recentSearchesChips.innerHTML = list
       .map(function (term) {
         return (
-          '<button type="button" class="halide-chip-btn" data-recent-query="' +
+          '<button type="button" class="filter-pill" data-recent-query="' +
           window.HalideApp.escapeHtml(term) +
           '">' +
           window.HalideApp.escapeHtml(term) +
@@ -171,9 +151,14 @@
     recentSearchesBar.classList.add("d-flex");
   }
 
-  /**
-   * Builds a search result card with highlighted title, genre, language, and matched cast.
-   */
+  function syncGenreChipsActive(query) {
+    const qLower = query.trim().toLowerCase();
+    document.querySelectorAll("[data-genre-chip]").forEach(function (chip) {
+      const val = chip.getAttribute("data-genre-chip").toLowerCase();
+      chip.classList.toggle("active", qLower === val);
+    });
+  }
+
   function buildHighlightedCard(movie, query) {
     const qLower = query.trim().toLowerCase();
     const tokens = qLower.split(/\s+/).filter(Boolean);
@@ -200,12 +185,10 @@
     });
   }
 
-  /**
-   * Executes search, updates URL without full reload, persists recent searches, and renders UI.
-   */
   function runSearch(rawQuery, shouldPushUrl) {
     const query = String(rawQuery || "").trim();
     pageSearchInput.value = query;
+    syncGenreChipsActive(query);
 
     if (shouldPushUrl) {
       const nextUrl = "search-results.html?q=" + encodeURIComponent(query);
@@ -216,7 +199,6 @@
       return m.status === "now";
     });
 
-    // Case 1: Empty query -> show prompt + Now Showing movies
     if (!query) {
       document.title = "Search Movies | Halide Cinema";
       searchStatusLine.textContent = "Showing " + nowShowing.length + " Now Showing movies";
@@ -233,11 +215,9 @@
       return;
     }
 
-    // Record valid non-empty search
     saveRecentSearch(query);
     renderRecentSearches();
 
-    // Rank matching movies
     const ranked = HALIDE_MOVIES.map(function (movie) {
       return { movie: movie, score: scoreMovie(movie, query) };
     })
@@ -248,7 +228,6 @@
         return b.score - a.score;
       });
 
-    // Case 2: Matches found
     if (ranked.length > 0) {
       document.title = 'Search "' + query + '" | Halide Cinema';
       searchStatusLine.textContent =
@@ -266,7 +245,6 @@
       return;
     }
 
-    // Case 3: Zero matches -> Recovery UI (No Dead End)
     document.title = 'No results for "' + query + '" | Halide Cinema';
     searchStatusLine.textContent = "Found 0 results";
     noResultsHeading.textContent = 'No results for "' + query + '"';
@@ -303,7 +281,6 @@
       });
     }
 
-    // Delegate click events for both recent search chips and quick genre chips
     document.addEventListener("click", function (event) {
       const recentChip = event.target.closest("[data-recent-query]");
       if (recentChip) {
@@ -317,7 +294,6 @@
       }
     });
 
-    // Support browser back/forward navigation across searches
     window.addEventListener("popstate", function () {
       const params = new URLSearchParams(window.location.search);
       runSearch(params.get("q") || "", false);

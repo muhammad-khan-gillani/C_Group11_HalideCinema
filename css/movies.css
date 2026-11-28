@@ -1,40 +1,50 @@
 /* ==========================================================================
    Halide Cinema — Shared Stylesheet (css/movies.css)
-   ==========================================================================
-   Colour Scheme & Typography Tokens:
-   - Primary Accent : #F5B841 (Halide Silver-Halide Amber Gold)
-   - Secondary      : #1E2536 (Elevated Slate Surface)
-   - Background     : #0B0D12 (Deep Cinema Obsidian)
-   - Font Stack     : System UI Sans-Serif for crisp cross-platform readability
+   Aligned with i263285 Light Mode Only Design System:
+   - Primary Accent : #FFCC00 (Halide Yellow)
+   - Primary Ink/CTA: #111111 / #000000 (Black)
+   - Background     : #FFFFFF (White) & #F7F7F8 (Surface)
+   - Font Stack     : "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif
    ========================================================================== */
 
 :root {
-  --halide-primary: #F5B841;
-  --halide-primary-hover: #FFD06B;
-  --halide-primary-ink: #0B0D12;
-  --halide-secondary: #1E2536;
-  --halide-bg: #0B0D12;
-  --halide-surface: #131822;
-  --halide-surface-elevated: #1A2130;
-  --halide-border: #2B354B;
-  --halide-text: #F4F6FA;
-  --halide-text-muted: #B6C0D2;
-  --halide-danger: #FF6B6B;
-  --halide-success: #4ADE80;
-  --halide-font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-  --halide-radius: 0.75rem;
+  --yellow: #ffcc00;
+  --yellow-hover: #f0c000;
+  --yellow-soft: #fff8d6;
+  --black: #111111;
+  --black-pure: #000000;
+  --black-hover: #27272a;
+  --white: #ffffff;
+  --surface: #f7f7f8;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --muted: #52525b;
+  --error: #dc2626;
+  --error-bg: #fef2f2;
+  --success: #15803d;
+  --success-bg: #f0fdf4;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.16);
 }
 
-/* Base & Typography */
-html,
+html {
+  color-scheme: light;
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
 body {
-  background-color: var(--halide-bg);
-  color: var(--halide-text);
-  font-family: var(--halide-font);
+  margin: 0;
+  background-color: var(--white);
+  color: var(--black);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-}
-
-body {
   display: flex;
   flex-direction: column;
 }
@@ -43,261 +53,421 @@ main {
   flex: 1 0 auto;
 }
 
-/* Accessible Skip Link & Focus Ring */
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  max-width: 1140px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* Accessible Skip Link & Focus Ring (matching i263285) */
 .halide-skip-link {
   position: absolute;
   top: -100px;
-  left: 1rem;
+  left: 20px;
   z-index: 2000;
-  background-color: var(--halide-primary);
-  color: var(--halide-primary-ink);
+  background-color: var(--yellow);
+  color: var(--black);
+  border: 1px solid var(--black);
   font-weight: 700;
-  padding: 0.65rem 1.1rem;
-  border-radius: 0.5rem;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
 }
 
 .halide-skip-link:focus {
-  top: 0.75rem;
+  top: 12px;
 }
 
-:focus-visible {
-  outline: 3px solid var(--halide-primary) !important;
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--black) !important;
   outline-offset: 2px !important;
-  box-shadow: 0 0 0 4px rgba(245, 184, 65, 0.22) !important;
+  box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.45) !important;
 }
 
 /* ==========================================================================
-   Shared Header & Navigation Drawer
+   Shared Header (Exact i263285 Logo, Spacing & Icon Buttons)
    ========================================================================== */
-.halide-header {
-  background-color: rgba(11, 13, 18, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--halide-border);
+.site-header {
   position: sticky;
   top: 0;
   z-index: 1030;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
 }
 
-.halide-logo {
+.header-inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  color: var(--halide-text);
-  text-decoration: none;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 1.25rem;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.halide-logo:hover,
-.halide-logo:focus-visible {
-  color: var(--halide-primary);
+.brand-logo {
+  width: 98px;
+  height: 36px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--black);
 }
 
-.halide-logo-mark {
+.brand-sub {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 0.5rem;
-  background-color: var(--halide-primary);
-  color: var(--halide-primary-ink);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--black);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.halide-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.55rem;
-  background-color: var(--halide-secondary);
-  color: var(--halide-text);
-  border: 1px solid var(--halide-border);
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.halide-icon-btn:hover {
-  background-color: var(--halide-surface-elevated);
-  border-color: var(--halide-primary);
-  color: var(--halide-primary);
+.icon-btn:hover {
+  background: var(--surface);
+  border-color: var(--black);
 }
 
 .halide-search-drawer {
-  border-top: 1px solid var(--halide-border);
-  background-color: var(--halide-surface);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
 
+/* Offcanvas Hamburger Drawer */
 .halide-offcanvas {
-  background-color: var(--halide-surface);
-  color: var(--halide-text);
-  border-left: 1px solid var(--halide-border);
-}
-
-.halide-offcanvas .btn-close {
-  filter: invert(1) grayscale(100%) brightness(180%);
+  background: var(--white);
+  color: var(--black);
+  border-left: 1px solid var(--border);
 }
 
 .halide-nav-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  color: var(--halide-text);
-  text-decoration: none;
-  font-weight: 600;
-  border: 1px solid transparent;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted);
+  border-left: 3px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.halide-nav-link:hover,
+.halide-nav-link:hover {
+  color: var(--black);
+  background: var(--surface);
+}
+
 .halide-nav-link.active {
-  background-color: var(--halide-secondary);
-  color: var(--halide-primary);
-  border-color: var(--halide-border);
+  color: var(--black);
+  font-weight: 600;
+  border-left-color: var(--yellow);
+  background: var(--surface);
 }
 
 /* ==========================================================================
-   Shared Buttons, Inputs & Surfaces
+   Buttons, Inputs & Surfaces (Exact i263285 Design Language)
    ========================================================================== */
-.halide-btn-primary {
-  background-color: var(--halide-primary);
-  color: var(--halide-primary-ink);
-  border: 1px solid var(--halide-primary);
-  font-weight: 700;
-}
-
-.halide-btn-primary:hover,
-.halide-btn-primary:active {
-  background-color: var(--halide-primary-hover);
-  border-color: var(--halide-primary-hover);
-  color: var(--halide-primary-ink);
-}
-
-.halide-btn-outline {
-  background-color: transparent;
-  color: var(--halide-text);
-  border: 1px solid var(--halide-border);
+.btn-halide-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--black-pure);
+  border-radius: var(--radius-sm);
+  background: var(--black-pure);
+  color: var(--white);
+  font-size: 0.9375rem;
   font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
-.halide-btn-outline:hover {
-  background-color: var(--halide-secondary);
-  border-color: var(--halide-primary);
-  color: var(--halide-primary);
+.btn-halide-primary:hover,
+.btn-halide-primary:active {
+  background: var(--black-hover);
+  border-color: var(--black-hover);
+  color: var(--white);
+}
+
+.btn-halide-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-halide-secondary:hover,
+.btn-halide-secondary:active {
+  background: var(--surface);
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.btn-halide-sm {
+  padding: 8px 12px;
+  font-size: 0.875rem;
 }
 
 .halide-panel {
-  background-color: var(--halide-surface);
-  border: 1px solid var(--halide-border);
-  border-radius: var(--halide-radius);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.halide-panel-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.halide-empty-box {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 36px 20px;
+  text-align: center;
 }
 
 .halide-input,
 .halide-select {
-  background-color: var(--halide-bg);
-  color: var(--halide-text);
-  border: 1px solid var(--halide-border);
-}
-
-.halide-input::placeholder {
-  color: var(--halide-text-muted);
-  opacity: 0.8;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.9375rem;
 }
 
 .halide-input:focus,
 .halide-select:focus {
-  background-color: var(--halide-bg);
-  color: var(--halide-text);
-  border-color: var(--halide-primary);
+  border-color: var(--black);
+  background: var(--white);
+  color: var(--black);
   box-shadow: none;
 }
 
-.halide-select option {
-  background-color: var(--halide-surface);
-  color: var(--halide-text);
+.halide-input.is-invalid {
+  border-color: var(--error);
+  background: var(--error-bg);
 }
 
 .halide-muted {
-  color: var(--halide-text-muted);
+  color: var(--muted);
+}
+
+.halide-error-text {
+  color: var(--error);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 /* ==========================================================================
-   Page Header & Tabs (Movies Page)
+   Compact Hero Band & Section Titles (Exact i263285 Style)
    ========================================================================== */
-.halide-page-eyebrow {
-  color: var(--halide-primary);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 0 24px;
 }
 
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--black);
+  margin-bottom: 8px;
+}
+
+.eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 1px solid var(--black);
+}
+
+.hero-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--black);
+}
+
+.hero-subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--black);
+}
+
+.section-title::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 20px;
+  background: var(--yellow);
+  border: 1px solid var(--black);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* Filter Pills & Release Tabs */
 .halide-tabs {
   display: inline-flex;
-  background-color: var(--halide-surface);
-  border: 1px solid var(--halide-border);
-  border-radius: 0.65rem;
-  padding: 0.25rem;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
+.filter-pill,
 .halide-tab-btn {
-  border: none;
-  background: transparent;
-  color: var(--halide-text-muted);
-  font-weight: 700;
-  padding: 0.55rem 1.15rem;
-  border-radius: 0.45rem;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
+.filter-pill:hover,
 .halide-tab-btn:hover {
-  color: var(--halide-text);
+  border-color: var(--black);
 }
 
+.filter-pill.active,
 .halide-tab-btn.active {
-  background-color: var(--halide-primary);
-  color: var(--halide-primary-ink);
+  background: var(--yellow);
+  border-color: var(--black);
+  font-weight: 700;
+  color: var(--black);
 }
 
-/* ==========================================================================
-   Filter Sidebar (Desktop Sticky & Mobile Collapsible)
-   ========================================================================== */
+.halide-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--yellow);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Filter Sidebar (Desktop Sticky & Mobile Collapsible) */
 @media (min-width: 992px) {
   .halide-filter-sidebar {
     position: sticky;
-    top: 5.5rem;
+    top: 84px;
   }
+}
+
+.halide-reset-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.halide-reset-link:hover {
+  color: var(--black);
 }
 
 /* ==========================================================================
    2-Column Movie Cards (Movies & Search Results Pages)
    ========================================================================== */
 .halide-movie-card {
-  background-color: var(--halide-surface);
-  border: 1px solid var(--halide-border);
-  border-radius: var(--halide-radius);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  color: var(--halide-text);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  color: var(--black);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .halide-movie-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(245, 184, 65, 0.55);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  border-color: var(--black);
+  box-shadow: var(--shadow-md);
 }
 
 .halide-poster-link {
   position: relative;
-  background-color: var(--halide-secondary);
-  min-height: 190px;
+  background: var(--surface);
+  min-height: 200px;
   overflow: hidden;
+  border-right: 1px solid var(--border);
 }
 
 .halide-card-poster {
@@ -306,83 +476,74 @@ main {
   display: block;
 }
 
-.halide-status-badge {
+.poster-badge {
   position: absolute;
-  top: 0.55rem;
-  left: 0.55rem;
-  font-size: 0.68rem;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--white);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.5rem;
-  border-radius: 0.35rem;
 }
 
-.halide-badge-now {
-  background-color: rgba(11, 13, 18, 0.86);
-  color: var(--halide-primary);
-  border: 1px solid rgba(245, 184, 65, 0.6);
-}
-
-.halide-badge-soon {
-  background-color: rgba(30, 37, 54, 0.92);
-  color: #E2E8F0;
-  border: 1px solid var(--halide-border);
+.poster-badge.is-now {
+  background: var(--yellow);
 }
 
 .halide-card-title {
+  font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.3;
-}
-
-.halide-title-link {
-  color: var(--halide-text);
-  text-decoration: none;
+  color: var(--black);
 }
 
 .halide-title-link:hover {
-  color: var(--halide-primary);
+  text-decoration: underline;
 }
 
 .halide-rating-pill {
-  background-color: var(--halide-secondary);
-  color: var(--halide-primary);
-  border: 1px solid var(--halide-border);
-  border-radius: 0.35rem;
-  font-size: 0.76rem;
+  background: var(--yellow-soft);
+  color: var(--black);
+  border: 1px solid var(--yellow);
+  border-radius: 4px;
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.15rem 0.45rem;
+  padding: 2px 7px;
 }
 
 .halide-card-meta {
-  font-size: 0.82rem;
-  color: var(--halide-text-muted);
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
-.halide-card-duration {
-  font-size: 0.82rem;
-  color: var(--halide-text);
-  font-weight: 600;
+.halide-card-price {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--black);
 }
 
 .halide-format-pill {
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.12rem 0.45rem;
-  border-radius: 0.3rem;
-  background-color: var(--halide-secondary);
-  color: var(--halide-text-muted);
-  border: 1px solid var(--halide-border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--black);
+  border: 1px solid var(--border-strong);
 }
 
 /* ==========================================================================
    Movie Details Page
    ========================================================================== */
 .halide-detail-poster-wrap {
-  border-radius: var(--halide-radius);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--halide-border);
-  background-color: var(--halide-surface);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
 }
 
 .halide-detail-poster {
@@ -395,32 +556,32 @@ main {
 .halide-meta-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 8px;
   align-items: center;
 }
 
 .halide-meta-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.75rem;
+  gap: 6px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background-color: var(--halide-secondary);
-  border: 1px solid var(--halide-border);
-  color: var(--halide-text);
-  font-size: 0.88rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--black);
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-.halide-meta-chip-gold {
-  color: var(--halide-primary);
-  border-color: rgba(245, 184, 65, 0.5);
+.halide-meta-chip-yellow {
+  background: var(--yellow);
+  border-color: var(--black);
 }
 
 .halide-watchlist-btn.is-saved {
-  background-color: rgba(245, 184, 65, 0.16);
-  border-color: var(--halide-primary);
-  color: var(--halide-primary);
+  background: var(--yellow-soft);
+  border-color: var(--black);
+  color: var(--black);
 }
 
 /* Cast & Crew Circular Avatars */
@@ -430,66 +591,78 @@ main {
 }
 
 .halide-avatar {
-  width: 58px;
-  height: 58px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 1rem;
-  color: #0B0D12;
-  border: 2px solid rgba(245, 184, 65, 0.65);
-  margin: 0 auto 0.45rem;
-  letter-spacing: 0.04em;
+  font-size: 0.9375rem;
+  color: var(--black);
+  border: 1.5px solid var(--black);
+  margin: 0 auto 6px;
+  letter-spacing: 0.03em;
+}
+
+/* Ticket Price Estimator Summary Bar (i263285 yellow-soft highlight) */
+.booking-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--yellow-soft);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
 }
 
 /* Recently Viewed Strip */
 .halide-recent-card {
   display: flex;
-  gap: 0.75rem;
+  gap: 12px;
   align-items: center;
-  padding: 0.65rem;
-  border-radius: 0.65rem;
-  background-color: var(--halide-surface);
-  border: 1px solid var(--halide-border);
-  text-decoration: none;
-  color: var(--halide-text);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  color: var(--black);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .halide-recent-card:hover {
-  border-color: var(--halide-primary);
-  background-color: var(--halide-surface-elevated);
-  color: var(--halide-text);
+  border-color: var(--black);
+  box-shadow: var(--shadow-md);
+  color: var(--black);
 }
 
 .halide-recent-thumb {
   width: 48px;
   height: 72px;
   object-fit: cover;
-  border-radius: 0.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
   flex-shrink: 0;
 }
 
-/* Trailer Modal Preview Stage */
+/* Trailer Modal (i263285 Light Dialog + Dark Preview Stage) */
 .halide-modal-content {
-  background-color: var(--halide-surface);
-  color: var(--halide-text);
-  border: 1px solid var(--halide-border);
-}
-
-.halide-modal-content .btn-close {
-  filter: invert(1) grayscale(100%) brightness(180%);
+  background: var(--white);
+  color: var(--black);
+  border: 1px solid var(--black);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }
 
 .halide-trailer-stage {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 0.6rem;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: #05070A;
-  border: 1px solid var(--halide-border);
+  background: var(--black);
+  border: 1px solid var(--black);
 }
 
 .halide-trailer-backdrop {
@@ -498,7 +671,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.35;
+  opacity: 0.38;
   transform: scale(1.04);
   transition: transform 8s linear;
 }
@@ -511,63 +684,90 @@ main {
   position: relative;
   z-index: 2;
   height: 100%;
-  background: linear-gradient(180deg, rgba(11, 13, 18, 0.45) 0%, rgba(11, 13, 18, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0.45) 0%, rgba(17, 17, 17, 0.88) 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.25rem;
+  padding: 18px;
+  color: var(--white);
+}
+
+.halide-preview-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--yellow);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 /* ==========================================================================
    Search Results Page (Highlights & Chips)
    ========================================================================== */
 .halide-highlight {
-  background-color: rgba(245, 184, 65, 0.26);
-  color: #FFE5A3;
-  padding: 0 0.2rem;
-  border-radius: 0.2rem;
-}
-
-.halide-chip-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  background-color: var(--halide-secondary);
-  color: var(--halide-text);
-  border: 1px solid var(--halide-border);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.halide-chip-btn:hover {
-  background-color: var(--halide-surface-elevated);
-  border-color: var(--halide-primary);
-  color: var(--halide-primary);
-}
-
-.halide-chip-clear {
-  background: transparent;
-  border: none;
-  color: var(--halide-text-muted);
-  font-size: 0.8rem;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.halide-chip-clear:hover {
-  color: var(--halide-primary);
+  background-color: var(--yellow-soft);
+  border-bottom: 2px solid var(--yellow);
+  color: var(--black);
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: 700;
 }
 
 /* ==========================================================================
-   Shared Footer
+   Shared Footer (Exact i263285 Style)
    ========================================================================== */
-.halide-footer {
-  background-color: var(--halide-surface);
-  border-top: 1px solid var(--halide-border);
-  color: var(--halide-text-muted);
-  font-size: 0.9rem;
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--white);
+  padding: 20px 0;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--black);
+  font-weight: 600;
+}
+
+.footer-logo {
+  width: 72px;
+  height: 26px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 4px;
+  border: 1px solid var(--black);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.footer-links a:hover {
+  color: var(--black);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .brand-sub {
+    display: none;
+  }
+
+  .hero {
+    padding: 20px 0 18px;
+  }
 }

@@ -4,7 +4,7 @@
  * ==========================================================================
  * Contains the 12 realistic movies rendered across Movies, Movie Details,
  * and Search Results pages, plus shared DOM/formatting/header utilities.
- * Loaded before each page's dedicated script.
+ * Aligned with i263285 light-mode design system.
  */
 
 /* eslint-disable no-unused-vars */
@@ -253,7 +253,6 @@ const HALIDE_MOVIES = [
 
 /**
  * Shared application helpers for Halide Cinema pages.
- * Exposed cleanly on window.HalideApp so each page script stays concise.
  */
 window.HalideApp = (function () {
   const FORMAT_SURCHARGE = {
@@ -262,10 +261,6 @@ window.HalideApp = (function () {
     "IMAX": 700
   };
 
-  /**
-   * Resolves relative image paths cleanly regardless of whether the page
-   * is hosted inside /pages/ or at the project root.
-   */
   function resolveAssetPath(relativePath) {
     if (!relativePath) return "";
     const inPagesDir = window.location.pathname.replace(/\\/g, "/").includes("/pages/");
@@ -275,9 +270,6 @@ window.HalideApp = (function () {
     return relativePath;
   }
 
-  /**
-   * Escapes untrusted strings (such as URL query parameters) before inserting into HTML.
-   */
   function escapeHtml(text) {
     const str = String(text == null ? "" : text);
     return str
@@ -288,26 +280,17 @@ window.HalideApp = (function () {
       .replace(/'/g, "&#39;");
   }
 
-  /**
-   * Formats integer PKR ticket amounts consistently, e.g. "PKR 1,400".
-   */
   function formatPKR(amount) {
     const numeric = Number(amount) || 0;
     return "PKR " + numeric.toLocaleString("en-PK");
   }
 
-  /**
-   * Returns surcharge in PKR for a given screening format.
-   */
   function getFormatSurcharge(formatName) {
     return Object.prototype.hasOwnProperty.call(FORMAT_SURCHARGE, formatName)
       ? FORMAT_SURCHARGE[formatName]
       : 0;
   }
 
-  /**
-   * Safe localStorage JSON read with fallback on corrupt/blocked storage.
-   */
   function readStorage(key, fallback) {
     try {
       const raw = window.localStorage.getItem(key);
@@ -317,20 +300,16 @@ window.HalideApp = (function () {
     }
   }
 
-  /**
-   * Safe localStorage JSON write.
-   */
   function writeStorage(key, value) {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
     } catch (err) {
-      // Gracefully ignore quota or privacy-mode storage blocks
+      // Ignore storage quota or private-mode restrictions
     }
   }
 
   /**
-   * Builds a shared 2-column movie card element used on Movies and Search Results pages.
-   * Supports optional title/genre/cast/language HTML highlights for Search Results.
+   * Builds a shared 2-column movie card aligned with i263285's light-mode card design.
    */
   function createMovieCardHtml(movie, options) {
     const opts = options || {};
@@ -339,8 +318,7 @@ window.HalideApp = (function () {
     const languageHtml = opts.languageHtml || escapeHtml(movie.language);
     const extraMetaHtml = opts.extraMetaHtml || "";
     const statusLabel = movie.status === "now" ? "Now Showing" : "Coming Soon";
-    const statusClass = movie.status === "now" ? "halide-badge-now" : "halide-badge-soon";
-    const bookText = movie.status === "now" ? "Book" : "Book";
+    const statusClass = movie.status === "now" ? "is-now" : "";
     const posterSrc = resolveAssetPath(movie.poster);
 
     const formatsHtml = movie.format
@@ -356,28 +334,28 @@ window.HalideApp = (function () {
       '      <div class="col-5 col-sm-4 col-md-5">' +
       '        <a href="movie-details.html?id=' + encodeURIComponent(movie.id) + '" class="halide-poster-link d-block h-100" aria-label="View details for ' + escapeHtml(movie.title) + '">' +
       '          <img src="' + escapeHtml(posterSrc) + '" alt="' + escapeHtml(movie.posterAlt) + '" class="halide-card-poster w-100 h-100" loading="lazy" />' +
-      '          <span class="halide-status-badge ' + statusClass + '">' + statusLabel + "</span>" +
+      '          <span class="poster-badge ' + statusClass + '">' + statusLabel + "</span>" +
       "        </a>" +
       "      </div>" +
       '      <div class="col-7 col-sm-8 col-md-7 d-flex flex-column">' +
       '        <div class="card-body d-flex flex-column h-100 p-3">' +
       '          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">' +
-      '            <h3 class="card-title halide-card-title h6 mb-0">' +
+      '            <h3 class="card-title halide-card-title mb-0">' +
       '              <a href="movie-details.html?id=' + encodeURIComponent(movie.id) + '" class="halide-title-link">' + titleHtml + "</a>" +
       "            </h3>" +
       '            <span class="halide-rating-pill flex-shrink-0" aria-label="Rated ' + movie.rating + ' out of 10">&#9733; ' + movie.rating.toFixed(1) + "</span>" +
       "          </div>" +
-      '          <p class="halide-card-meta mb-2">' +
-      "            <span>" + genreHtml + "</span> &middot; " +
-      "            <span>" + languageHtml + "</span> &middot; " +
+      '          <p class="halide-card-meta mb-1">' +
+      "            <span>" + genreHtml + "</span> &bull; " +
+      "            <span>" + languageHtml + "</span> &bull; " +
       "            <span>" + escapeHtml(movie.ageRating) + "</span>" +
       "          </p>" +
-      '          <p class="halide-card-duration mb-2">' + escapeHtml(movie.duration) + " &bull; " + formatPKR(movie.price) + "</p>" +
+      '          <p class="halide-card-price mb-2">' + escapeHtml(movie.duration) + " &bull; " + formatPKR(movie.price) + "</p>" +
       '          <div class="d-flex flex-wrap gap-1 mb-2">' + formatsHtml + "</div>" +
                  extraMetaHtml +
       '          <div class="mt-auto pt-2 d-flex gap-2">' +
-      '            <a href="showtimes.html?movie=' + encodeURIComponent(movie.id) + '" class="btn halide-btn-primary btn-sm flex-fill" aria-label="Book tickets for ' + escapeHtml(movie.title) + '">' + bookText + "</a>" +
-      '            <a href="movie-details.html?id=' + encodeURIComponent(movie.id) + '" class="btn halide-btn-outline btn-sm flex-fill" aria-label="View details for ' + escapeHtml(movie.title) + '">View</a>' +
+      '            <a href="showtimes.html?movie=' + encodeURIComponent(movie.id) + '" class="btn btn-halide-primary btn-halide-sm flex-fill" aria-label="Book tickets for ' + escapeHtml(movie.title) + '">Book</a>' +
+      '            <a href="movie-details.html?id=' + encodeURIComponent(movie.id) + '" class="btn btn-halide-secondary btn-halide-sm flex-fill" aria-label="View details for ' + escapeHtml(movie.title) + '">View</a>' +
       "          </div>" +
       "        </div>" +
       "      </div>" +
@@ -388,7 +366,7 @@ window.HalideApp = (function () {
   }
 
   /**
-   * Initializes the shared <header> search bar toggle & keyboard behavior on every page.
+   * Initializes the shared <header> expandable search bar & Escape behavior.
    */
   function initSharedHeader() {
     const toggleBtn = document.getElementById("headerSearchToggle");
@@ -414,8 +392,7 @@ window.HalideApp = (function () {
     }
 
     toggleBtn.addEventListener("click", function () {
-      const isHidden = searchDrawer.classList.contains("d-none");
-      if (isHidden) {
+      if (searchDrawer.classList.contains("d-none")) {
         openSearch();
       } else {
         closeSearch();
@@ -437,7 +414,6 @@ window.HalideApp = (function () {
       const trimmed = searchInput.value.trim();
       searchInput.value = trimmed;
       if (!trimmed) {
-        // Still allow navigating cleanly to search-results.html?q= (empty-query prompt handled there)
         event.preventDefault();
         window.location.href = "search-results.html?q=";
       }
