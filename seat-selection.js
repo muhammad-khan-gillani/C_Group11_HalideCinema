@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "halide_cinema_bookings_v1";
+  const DRAFT_KEY = "halide_booking_draft_v1";
   const MAX_SEATS = 8;
   const ROWS = ["A", "B", "C", "D", "E"];
   const SEATS_PER_ROW = 8;
@@ -131,11 +132,10 @@
     }
   ];
 
-  const STEP_ORDER = ["seats", "summary", "secured", "details", "confirmed"];
-
   const state = {
-    step: "seats",
-    highestStepIndex: 0,
+    page: "seats",
+    seatsView: "seats",
+    confirmStage: "secured",
     movieId: MOVIES[0].id,
     date: DATES[0],
     time: MOVIES[0].showtimes[0].time,
@@ -166,6 +166,57 @@
       // Ignore storage restrictions
     }
     updateBookingsBadge();
+  }
+
+  function getDraft() {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveDraft(extra = {}) {
+    const payload = {
+      movieId: state.movieId,
+      date: state.date,
+      time: state.time,
+      selectedSeats: state.selectedSeats,
+      holdExpiresAt: state.holdExpiresAt,
+      ...extra
+    };
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
+  function clearDraft() {
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
+  function hydrateDraft(requireSeats) {
+    const draft = getDraft();
+    if (draft) {
+      const foundMovie = MOVIES.find((m) => m.id === draft.movieId);
+      if (foundMovie) state.movieId = foundMovie.id;
+      if (draft.date && DATES.includes(draft.date)) state.date = draft.date;
+      if (draft.time) state.time = draft.time;
+      if (Array.isArray(draft.selectedSeats)) state.selectedSeats = draft.selectedSeats;
+      if (draft.holdExpiresAt) state.holdExpiresAt = draft.holdExpiresAt;
+    }
+
+    // Fallback preview seats if user opens booking-summary.html or seat-confirmation.html directly
+    if (requireSeats && state.selectedSeats.length === 0) {
+      state.selectedSeats = ["C5"];
+      saveDraft();
+    }
   }
 
   function updateBookingsBadge() {
@@ -239,77 +290,25 @@
     return code;
   }
 
-  function goToStep(step, pushHistory = true) {
-    state.step = step;
-    const idx = STEP_ORDER.indexOf(step);
-    if (idx > state.highestStepIndex) {
-      state.highestStepIndex = idx;
-    }
+  /* ------------------------------
+     PAGE 1: SEAT SELECTION
+     ------------------------------ */
+  function showSeatsView(viewName) {
+    state.seatsView = viewName;
+    const seatsEl = document.getElementById("view-seats");
+    const soldoutEl = document.getElementById("view-soldout");
+    if (seatsEl) seatsEl.hidden = viewName !== "seats";
+    if (soldoutEl) soldoutEl.hidden = viewName !== "soldout";
 
-    if (pushHistory) {
-      const targetHash = `#${step}`;
-      if (window.location.hash !== targetHash) {
-        history.pushState({ step }, "", targetHash);
-      }
+    if (viewName === "soldout") {
+      renderSoldOutView();
+    } else {
+      renderSeatsPage();
     }
-
-    renderFlow();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function updateStepper() {
-    const stepper = document.getElementById("booking-stepper");
-    if (!stepper) return;
-
-    const currentIdx = STEP_ORDER.indexOf(state.step);
-    const items = stepper.querySelectorAll(".stepper-item");
-    stepper.classList.toggle("is-locked", state.step === "confirmed");
-
-    items.forEach((item) => {
-      const target = item.dataset.stepTarget;
-      const itemIdx = STEP_ORDER.indexOf(target);
-      item.classList.remove("active", "completed");
-
-      if (state.step === "soldout") {
-        if (target === "seats") item.classList.add("active");
-        return;
-      }
-
-      if (target === state.step) {
-        item.classList.add("active");
-      } else if (itemIdx < currentIdx && state.step !== "confirmed") {
-        item.classList.add("completed");
-      } else if (state.step === "confirmed" && itemIdx < currentIdx) {
-        item.classList.add("completed");
-      }
-    });
-  }
-
-  function renderFlow() {
-    const views = {
-      seats: document.getElementById("view-seats"),
-      summary: document.getElementById("view-summary"),
-      secured: document.getElementById("view-secured"),
-      details: document.getElementById("view-details"),
-      confirmed: document.getElementById("view-confirmed"),
-      soldout: document.getElementById("view-soldout")
-    };
-
-    Object.entries(views).forEach(([key, el]) => {
-      if (el) el.hidden = key !== state.step;
-    });
-
-    updateStepper();
-
-    if (state.step === "seats") renderSeatsStep();
-    if (state.step === "summary") renderSummaryStep();
-    if (state.step === "secured") renderSecuredStep();
-    if (state.step === "details") renderDetailsStep();
-    if (state.step === "confirmed") renderConfirmedStep();
-    if (state.step === "soldout") renderSoldOutStep();
-  }
-
-  function renderSeatsStep() {
+  function renderSeatsPage() {
     const movie = getCurrentMovie();
     const slot = getCurrentSlot(movie);
     const contextCard = document.getElementById("seat-context-card");
@@ -320,6 +319,12 @@
     const continueBtn = document.getElementById("continue-summary-btn");
 
     if (!contextCard || !seatMap || !legend || !summaryEl || !continueBtn) return;
+
+    const taken = getTakenSeats(movie, state.date, slot.time);
+    if (slot.soldOut || taken.size >= ROWS.length * SEATS_PER_ROW) {
+      showSeatsView("soldout");
+      return;
+    }
 
     const datesHtml = DATES.map((d) => {
       const active = d === state.date ? " selected" : "";
@@ -369,12 +374,6 @@
       }
       colHtml += `<span class="row-label" aria-hidden="true"></span>`;
       colHeaders.innerHTML = colHtml;
-    }
-
-    const taken = getTakenSeats(movie, state.date, slot.time);
-    if (slot.soldOut || taken.size >= ROWS.length * SEATS_PER_ROW) {
-      goToStep("soldout", false);
-      return;
     }
 
     seatMap.innerHTML = ROWS.map((row) => {
@@ -453,7 +452,8 @@
       btn.addEventListener("click", () => {
         state.date = btn.dataset.selectDate;
         state.selectedSeats = [];
-        renderSeatsStep();
+        saveDraft();
+        renderSeatsPage();
       });
     });
 
@@ -463,11 +463,12 @@
         const targetSlot = movie.showtimes.find((s) => s.time === chosenTime);
         state.time = chosenTime;
         state.selectedSeats = [];
+        saveDraft();
         if (targetSlot && targetSlot.soldOut) {
-          goToStep("soldout");
+          showSeatsView("soldout");
           return;
         }
-        renderSeatsStep();
+        renderSeatsPage();
       });
     });
 
@@ -478,12 +479,11 @@
         if (idx >= 0) {
           state.selectedSeats.splice(idx, 1);
         } else {
-          if (state.selectedSeats.length >= MAX_SEATS) {
-            return;
-          }
+          if (state.selectedSeats.length >= MAX_SEATS) return;
           state.selectedSeats.push(id);
         }
-        renderSeatsStep();
+        saveDraft();
+        renderSeatsPage();
       });
     });
 
@@ -491,7 +491,8 @@
       btn.addEventListener("click", () => {
         const id = btn.dataset.removeSeat;
         state.selectedSeats = state.selectedSeats.filter((s) => s !== id);
-        renderSeatsStep();
+        saveDraft();
+        renderSeatsPage();
       });
     });
 
@@ -499,17 +500,49 @@
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
         state.selectedSeats = [];
-        renderSeatsStep();
+        saveDraft();
+        renderSeatsPage();
       });
     }
   }
 
-  function renderSummaryStep() {
-    if (state.selectedSeats.length === 0) {
-      goToStep("seats", false);
-      return;
-    }
+  function renderSoldOutView() {
+    const movie = getCurrentMovie();
+    const slot = getCurrentSlot(movie);
+    const panel = document.getElementById("soldout-content");
+    if (!panel) return;
 
+    panel.innerHTML = `
+      <div class="status-icon status-error" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h1 class="status-title" id="soldout-heading">Showtime Not Available</h1>
+      <p class="status-copy">
+        The <strong>${escapeHtml(slot.time)}</strong> screening of <strong>${escapeHtml(movie.title)}</strong> on <strong>${escapeHtml(state.date)}</strong> is sold out. Please choose another time — we're really sorry for the inconvenience.
+      </p>
+      <div class="status-actions">
+        <button type="button" class="btn-primary" id="choose-another-time-btn">Choose Another Time</button>
+        <a href="index.html" class="btn-secondary">Move to Home</a>
+      </div>
+    `;
+
+    document.getElementById("choose-another-time-btn").addEventListener("click", () => {
+      const firstOpen = movie.showtimes.find((s) => !s.soldOut) || movie.showtimes[0];
+      state.time = firstOpen.time;
+      state.selectedSeats = [];
+      saveDraft();
+      showSeatsView("seats");
+    });
+  }
+
+  /* ------------------------------
+     PAGE 2: BOOKING SUMMARY
+     ------------------------------ */
+  function renderSummaryPage() {
     const movie = getCurrentMovie();
     const slot = getCurrentSlot(movie);
     const sortedSeats = [...state.selectedSeats].sort();
@@ -554,14 +587,42 @@
         </div>
       </div>
     `;
+
+    const confirmBtn = document.getElementById("confirm-booking-btn");
+    if (confirmBtn) {
+      confirmBtn.addEventListener("click", () => {
+        state.holdExpiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+        saveDraft();
+        window.location.href = "seat-confirmation.html";
+      });
+    }
   }
 
-  function renderSecuredStep() {
-    if (state.selectedSeats.length === 0) {
-      goToStep("seats", false);
-      return;
+  /* ------------------------------
+     PAGE 3: SEAT CONFIRMATION
+     ------------------------------ */
+  function showConfirmationStage(stageName) {
+    state.confirmStage = stageName;
+    const securedEl = document.getElementById("view-secured");
+    const detailsEl = document.getElementById("view-details");
+    const confirmedEl = document.getElementById("view-confirmed");
+    const stepper = document.getElementById("booking-stepper");
+
+    if (securedEl) securedEl.hidden = stageName !== "secured";
+    if (detailsEl) detailsEl.hidden = stageName !== "details";
+    if (confirmedEl) confirmedEl.hidden = stageName !== "confirmed";
+
+    if (stepper) {
+      stepper.classList.toggle("is-locked", stageName === "confirmed");
     }
 
+    if (stageName === "secured") renderSecuredStage();
+    if (stageName === "details") renderDetailsStage();
+    if (stageName === "confirmed") renderConfirmedStage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderSecuredStage() {
     const movie = getCurrentMovie();
     const slot = getCurrentSlot(movie);
     const sortedSeats = [...state.selectedSeats].sort();
@@ -570,9 +631,11 @@
     if (!panel) return;
 
     if (!state.holdExpiresAt) {
-      state.holdExpiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000);
+      state.holdExpiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+      saveDraft();
     }
-    const expiryLabel = state.holdExpiresAt.toLocaleString([], {
+    const expiryDate = new Date(state.holdExpiresAt);
+    const expiryLabel = expiryDate.toLocaleString([], {
       month: "short",
       day: "numeric",
       hour: "numeric",
@@ -603,25 +666,17 @@
       </div>
 
       <div class="status-actions">
-        <button type="button" class="btn-secondary" id="secured-back-btn">&larr; Back to Summary</button>
+        <a href="booking-summary.html" class="btn-secondary">&larr; Back to Summary</a>
         <button type="button" class="btn-primary" id="proceed-checkout-btn">Checkout &rarr;</button>
       </div>
     `;
 
-    document.getElementById("secured-back-btn").addEventListener("click", () => {
-      goToStep("summary");
-    });
     document.getElementById("proceed-checkout-btn").addEventListener("click", () => {
-      goToStep("details");
+      showConfirmationStage("details");
     });
   }
 
-  function renderDetailsStep() {
-    if (state.selectedSeats.length === 0) {
-      goToStep("seats", false);
-      return;
-    }
-
+  function renderDetailsStage() {
     const movie = getCurrentMovie();
     const slot = getCurrentSlot(movie);
     const sortedSeats = [...state.selectedSeats].sort();
@@ -756,7 +811,7 @@
     });
 
     document.getElementById("details-back-btn").addEventListener("click", () => {
-      goToStep("secured");
+      showConfirmationStage("secured");
     });
 
     formEl.addEventListener("submit", (e) => {
@@ -772,7 +827,7 @@
 
       if (Object.keys(errors).length > 0) {
         state.errors = errors;
-        renderDetailsStep();
+        renderDetailsStage();
         return;
       }
 
@@ -800,21 +855,26 @@
       saveBookings(existing);
 
       state.confirmedBooking = booking;
-      state.selectedSeats = [];
-      state.holdExpiresAt = null;
+      clearDraft();
       state.errors = {};
-      goToStep("confirmed");
+      showConfirmationStage("confirmed");
     });
   }
 
-  function renderConfirmedStep() {
+  function renderConfirmedStage() {
     const c = state.confirmedBooking;
     const container = document.getElementById("booking-confirmed-content");
     if (!container) return;
 
     if (!c) {
-      goToStep("seats", false);
+      showConfirmationStage("secured");
       return;
+    }
+
+    const backLink = document.getElementById("confirmation-back-link");
+    if (backLink) {
+      backLink.href = "seat-selection.html";
+      backLink.textContent = "← Book More Seats";
     }
 
     const ticketsHtml = c.seats
@@ -899,7 +959,7 @@
       <div class="status-actions" id="confirmed-actions-bar">
         <button type="button" class="btn-secondary" id="print-tickets-btn">Print / Save Tickets</button>
         <button type="button" class="btn-secondary" id="confirmed-view-bookings-btn">View Bookings</button>
-        <button type="button" class="btn-primary" id="book-another-btn">Book More Seats</button>
+        <a href="seat-selection.html" class="btn-primary">Book More Seats</a>
       </div>
     `;
 
@@ -907,46 +967,11 @@
       window.print();
     });
     document.getElementById("confirmed-view-bookings-btn").addEventListener("click", openMyBookingsModal);
-    document.getElementById("book-another-btn").addEventListener("click", () => {
-      state.confirmedBooking = null;
-      state.selectedSeats = [];
-      state.highestStepIndex = 0;
-      goToStep("seats");
-    });
   }
 
-  function renderSoldOutStep() {
-    const movie = getCurrentMovie();
-    const slot = getCurrentSlot(movie);
-    const panel = document.getElementById("soldout-content");
-    if (!panel) return;
-
-    panel.innerHTML = `
-      <div class="status-icon status-error" aria-hidden="true">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
-      </div>
-      <h1 class="status-title" id="soldout-heading">Showtime Not Available</h1>
-      <p class="status-copy">
-        The <strong>${escapeHtml(slot.time)}</strong> screening of <strong>${escapeHtml(movie.title)}</strong> on <strong>${escapeHtml(state.date)}</strong> is sold out. Please choose another time — we're really sorry for the inconvenience.
-      </p>
-      <div class="status-actions">
-        <button type="button" class="btn-primary" id="choose-another-time-btn">Choose Another Time</button>
-        <a href="index.html" class="btn-secondary">Move to Home</a>
-      </div>
-    `;
-
-    document.getElementById("choose-another-time-btn").addEventListener("click", () => {
-      const firstOpen = movie.showtimes.find((s) => !s.soldOut) || movie.showtimes[0];
-      state.time = firstOpen.time;
-      state.selectedSeats = [];
-      goToStep("seats");
-    });
-  }
-
+  /* ------------------------------
+     SHARED HEADER, SWITCHER, MODAL
+     ------------------------------ */
   function renderQuickMovieSwitcher() {
     const pillsWrap = document.getElementById("quick-movie-pills");
     if (!pillsWrap) return;
@@ -987,10 +1012,10 @@
         state.time = (nextMovie.showtimes.find((s) => !s.soldOut) || nextMovie.showtimes[0]).time;
         state.selectedSeats = [];
         state.holdExpiresAt = null;
-        state.confirmedBooking = null;
+        saveDraft();
         const drawer = document.getElementById("movie-switcher-drawer");
         if (drawer) drawer.hidden = true;
-        goToStep("seats");
+        showSeatsView("seats");
       });
     });
   }
@@ -1006,12 +1031,9 @@
         <div class="empty-state" style="padding: 28px 16px;">
           <h3>No bookings yet</h3>
           <p>Select your seats and complete checkout to see your confirmed tickets here.</p>
-          <button type="button" class="btn-primary" id="close-empty-bookings">Select Seats</button>
+          <a href="seat-selection.html" class="btn-primary">Select Seats</a>
         </div>
       `;
-      document.getElementById("close-empty-bookings").addEventListener("click", () => {
-        modal.hidden = true;
-      });
     } else {
       body.innerHTML = `
         <div class="booking-list">
@@ -1038,7 +1060,9 @@
           const updated = getBookings().filter((b) => b.ref !== ref);
           saveBookings(updated);
           openMyBookingsModal();
-          if (state.step === "seats") renderSeatsStep();
+          if (state.page === "seats" && state.seatsView === "seats") {
+            renderSeatsPage();
+          }
         });
       });
     }
@@ -1046,33 +1070,7 @@
     modal.hidden = false;
   }
 
-  function initQueryParams() {
-    const params = new URLSearchParams(window.location.search);
-    const movieParam = params.get("movie");
-    const dateParam = params.get("date");
-    const timeParam = params.get("time");
-
-    if (movieParam) {
-      const found = MOVIES.find((m) => m.id === movieParam);
-      if (found) {
-        state.movieId = found.id;
-        state.time = found.showtimes[0].time;
-      }
-    }
-    if (dateParam && DATES.includes(dateParam)) {
-      state.date = dateParam;
-    }
-    if (timeParam) {
-      const movie = getCurrentMovie();
-      const foundSlot = movie.showtimes.find((s) => s.time === timeParam);
-      if (foundSlot) {
-        state.time = foundSlot.time;
-        if (foundSlot.soldOut) state.step = "soldout";
-      }
-    }
-  }
-
-  function initEvents() {
+  function initSharedChrome() {
     const menuBtn = document.getElementById("mobile-menu-btn");
     const mobileNav = document.getElementById("mobile-nav");
     if (menuBtn && mobileNav) {
@@ -1080,6 +1078,53 @@
         const isOpen = mobileNav.classList.toggle("open");
         menuBtn.setAttribute("aria-expanded", String(isOpen));
       });
+    }
+
+    const openBookingsBtn = document.getElementById("open-bookings-btn");
+    const closeBookingsBtn = document.getElementById("close-my-bookings");
+    const bookingsModal = document.getElementById("my-bookings-modal");
+
+    if (openBookingsBtn) openBookingsBtn.addEventListener("click", openMyBookingsModal);
+    if (closeBookingsBtn && bookingsModal) {
+      closeBookingsBtn.addEventListener("click", () => {
+        bookingsModal.hidden = true;
+      });
+    }
+    if (bookingsModal) {
+      bookingsModal.addEventListener("click", (e) => {
+        if (e.target === bookingsModal) bookingsModal.hidden = true;
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && bookingsModal && !bookingsModal.hidden) {
+        bookingsModal.hidden = true;
+      }
+    });
+  }
+
+  function initSeatsPageEvents() {
+    const params = new URLSearchParams(window.location.search);
+    const movieParam = params.get("movie");
+    const dateParam = params.get("date");
+    const timeParam = params.get("time");
+
+    hydrateDraft(false);
+
+    if (movieParam) {
+      const found = MOVIES.find((m) => m.id === movieParam);
+      if (found) {
+        state.movieId = found.id;
+        state.time = found.showtimes[0].time;
+        state.selectedSeats = [];
+      }
+    }
+    if (dateParam && DATES.includes(dateParam)) {
+      state.date = dateParam;
+    }
+    if (timeParam) {
+      const foundSlot = getCurrentMovie().showtimes.find((s) => s.time === timeParam);
+      if (foundSlot) state.time = foundSlot.time;
     }
 
     const searchBtn = document.getElementById("header-search-btn");
@@ -1109,77 +1154,38 @@
       });
     }
 
-    const openBookingsBtn = document.getElementById("open-bookings-btn");
-    const closeBookingsBtn = document.getElementById("close-my-bookings");
-    const bookingsModal = document.getElementById("my-bookings-modal");
-
-    if (openBookingsBtn) openBookingsBtn.addEventListener("click", openMyBookingsModal);
-    if (closeBookingsBtn && bookingsModal) {
-      closeBookingsBtn.addEventListener("click", () => {
-        bookingsModal.hidden = true;
-      });
-    }
-    if (bookingsModal) {
-      bookingsModal.addEventListener("click", (e) => {
-        if (e.target === bookingsModal) bookingsModal.hidden = true;
-      });
-    }
-
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (bookingsModal && !bookingsModal.hidden) bookingsModal.hidden = true;
-        if (drawer && !drawer.hidden) toggleDrawer(false);
+      if (e.key === "Escape" && drawer && !drawer.hidden) {
+        toggleDrawer(false);
       }
     });
 
-    document.getElementById("continue-summary-btn").addEventListener("click", () => {
-      if (state.selectedSeats.length > 0) {
-        state.holdExpiresAt = null;
-        goToStep("summary");
-      }
-    });
-
-    document.getElementById("back-to-seats-btn").addEventListener("click", () => {
-      goToStep("seats");
-    });
-
-    document.getElementById("confirm-booking-btn").addEventListener("click", () => {
-      state.holdExpiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000);
-      goToStep("secured");
-    });
-
-    const stepper = document.getElementById("booking-stepper");
-    if (stepper) {
-      stepper.addEventListener("click", (e) => {
-        const item = e.target.closest(".stepper-item.completed");
-        if (!item) return;
-        const target = item.dataset.stepTarget;
-        if (target && state.step !== "confirmed") {
-          goToStep(target);
+    const continueBtn = document.getElementById("continue-summary-btn");
+    if (continueBtn) {
+      continueBtn.addEventListener("click", () => {
+        if (state.selectedSeats.length > 0) {
+          saveDraft();
+          window.location.href = "booking-summary.html";
         }
       });
     }
 
-    window.addEventListener("popstate", () => {
-      const hashStep = window.location.hash.replace("#", "");
-      if (hashStep && ["seats", "summary", "secured", "details", "confirmed", "soldout"].includes(hashStep)) {
-        if (hashStep === "confirmed" && !state.confirmedBooking) {
-          goToStep("seats", false);
-          return;
-        }
-        state.step = hashStep;
-        renderFlow();
-      } else {
-        state.step = "seats";
-        renderFlow();
-      }
-    });
+    showSeatsView("seats");
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    state.page = document.body.dataset.page || "seats";
     updateBookingsBadge();
-    initQueryParams();
-    initEvents();
-    renderFlow();
+    initSharedChrome();
+
+    if (state.page === "seats") {
+      initSeatsPageEvents();
+    } else if (state.page === "summary") {
+      hydrateDraft(true);
+      renderSummaryPage();
+    } else if (state.page === "confirmation") {
+      hydrateDraft(true);
+      showConfirmationStage("secured");
+    }
   });
 })();
