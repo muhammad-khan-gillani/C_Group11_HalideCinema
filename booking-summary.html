@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halide Cinema — Booking Summary</title>
+  <link rel="icon" type="image/png" href="assets/halide-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="seat-selection.css" />
+</head>
+<body data-page="summary">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="Halide Cinema Home">
+        <img src="assets/halide-logo.png" alt="Halide Cinema" class="brand-logo" />
+        <span class="brand-sub">Cinema</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+        <a href="seat-selection.html" class="nav-link active" aria-current="page">Seat Selection</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="contact.html" class="nav-link">Contact Us</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="seat-selection.html" class="icon-btn" aria-label="Change movie or seats" title="Back to seat selection">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
+
+        <button type="button" class="bookings-btn" id="open-bookings-btn" aria-label="View your booked tickets">
+          <span>My Bookings</span>
+          <span class="bookings-count" id="bookings-count">0</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+      <a href="seat-selection.html" class="nav-link active" aria-current="page">Seat Selection</a>
+      <a href="about.html" class="nav-link">About Us</a>
+      <a href="contact.html" class="nav-link">Contact Us</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="flow-banner" aria-label="Booking progress">
+      <div class="container">
+        <div class="flow-banner-top">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Halide Cineplex &bull; Step 2 of 3</span>
+          </div>
+          <a href="seat-selection.html" class="flow-back-home">&larr; Edit Seats</a>
+        </div>
+
+        <ol class="stepper" id="booking-stepper" aria-label="Booking steps">
+          <li class="stepper-item completed">
+            <a href="seat-selection.html" class="stepper-link">
+              <span class="stepper-num">1</span>
+              <span class="stepper-label">Select Seats</span>
+            </a>
+          </li>
+          <li class="stepper-item active" aria-current="step">
+            <span class="stepper-num">2</span>
+            <span class="stepper-label">Booking Summary</span>
+          </li>
+          <li class="stepper-item">
+            <span class="stepper-num">3</span>
+            <span class="stepper-label">Seat Confirmation</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="seat-flow-section" aria-labelledby="booking-summary-heading">
+      <div class="container">
+        <div class="section-header flow-title-row">
+          <div>
+            <h1 class="section-title" id="booking-summary-heading">Booking Summary</h1>
+            <p class="flow-subtitle">Verify your movie, cinema hall, showtime, and selected seats before locking them in.</p>
+          </div>
+        </div>
+
+        <div class="summary-card" id="summary-card-content"></div>
+
+        <div class="flow-footer-actions">
+          <a href="seat-selection.html" class="btn-secondary">&larr; Edit Seats</a>
+          <button type="button" class="btn-primary" id="confirm-booking-btn">Confirm Booking &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/halide-logo.png" alt="Halide" class="footer-logo" />
+        <span>&copy; 2026 Halide Cinema. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="seat-selection.html">Seat Selection</a>
+        <a href="booking-summary.html">Booking Summary</a>
+        <a href="seat-confirmation.html">Seat Confirmation</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- My Bookings Modal -->
+  <div class="modal-backdrop" id="my-bookings-modal" role="dialog" aria-modal="true" aria-labelledby="my-bookings-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="my-bookings-title">My Bookings</h3>
+        <button type="button" class="modal-close" id="close-my-bookings" aria-label="Close my bookings">&times;</button>
+      </div>
+      <div class="modal-body" id="my-bookings-body"></div>
+    </div>
+  </div>
+
+  <script src="seat-selection.js"></script>
+</body>
+</html>

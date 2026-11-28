@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Halide Cinema — Seat Selection &amp; Ticket Booking</title>
+  <title>Halide Cinema — Seat Selection</title>
   <link rel="icon" type="image/png" href="assets/halide-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="seat-selection.css" />
 </head>
-<body>
+<body data-page="seats">
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand-link" aria-label="Halide Cinema Home">
@@ -97,37 +97,28 @@
   </header>
 
   <main>
-    <!-- Flow Progress Strip -->
     <section class="flow-banner" aria-label="Booking progress">
       <div class="container">
         <div class="flow-banner-top">
           <div class="hero-eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>Halide Cineplex &bull; Interactive Seat Booking</span>
+            <span>Halide Cineplex &bull; Step 1 of 3</span>
           </div>
           <a href="index.html" class="flow-back-home">&larr; All Movies</a>
         </div>
 
         <ol class="stepper" id="booking-stepper" aria-label="Booking steps">
-          <li class="stepper-item active" data-step-target="seats">
+          <li class="stepper-item active" aria-current="step">
             <span class="stepper-num">1</span>
             <span class="stepper-label">Select Seats</span>
           </li>
-          <li class="stepper-item" data-step-target="summary">
+          <li class="stepper-item">
             <span class="stepper-num">2</span>
             <span class="stepper-label">Booking Summary</span>
           </li>
-          <li class="stepper-item" data-step-target="secured">
+          <li class="stepper-item">
             <span class="stepper-num">3</span>
-            <span class="stepper-label">Seat Secured</span>
-          </li>
-          <li class="stepper-item" data-step-target="details">
-            <span class="stepper-num">4</span>
-            <span class="stepper-label">Your Details</span>
-          </li>
-          <li class="stepper-item" data-step-target="confirmed">
-            <span class="stepper-num">5</span>
-            <span class="stepper-label">Tickets</span>
+            <span class="stepper-label">Seat Confirmation</span>
           </li>
         </ol>
       </div>
@@ -135,12 +126,12 @@
 
     <section class="seat-flow-section">
       <div class="container">
-        <!-- STEP 1: SEAT SELECTION -->
+        <!-- Seat Selection Map -->
         <div class="flow-view" id="view-seats" aria-labelledby="select-seat-heading">
           <div class="section-header flow-title-row">
             <div>
               <h1 class="section-title" id="select-seat-heading">Select Seats</h1>
-              <p class="flow-subtitle">Choose your date, showtime, and seats. Click any yellow-highlighted or available seat icon to update your selection.</p>
+              <p class="flow-subtitle">Choose your date, showtime, and seats. Click any available seat icon to add or remove it.</p>
             </div>
             <button type="button" class="btn-secondary switch-film-btn" id="open-switcher-inline">Switch Film</button>
           </div>
@@ -180,46 +171,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: BOOKING SUMMARY -->
-        <div class="flow-view" id="view-summary" aria-labelledby="booking-summary-heading" hidden>
-          <div class="section-header flow-title-row">
-            <div>
-              <h1 class="section-title" id="booking-summary-heading">Booking Summary</h1>
-              <p class="flow-subtitle">Verify your movie, cinema hall, showtime, and selected seats before reserving.</p>
-            </div>
-          </div>
-
-          <div class="summary-card" id="summary-card-content"></div>
-
-          <div class="flow-footer-actions">
-            <button type="button" class="btn-secondary" id="back-to-seats-btn">&larr; Edit Seats</button>
-            <button type="button" class="btn-primary" id="confirm-booking-btn">Confirm Booking &rarr;</button>
-          </div>
-        </div>
-
-        <!-- STEP 3: SEAT SECURED (HOLD CONFIRMATION) -->
-        <div class="flow-view" id="view-secured" aria-labelledby="seat-secured-heading" hidden>
-          <div class="status-panel" id="seat-secured-content"></div>
-        </div>
-
-        <!-- STEP 4: YOUR DETAILS & PAYMENT -->
-        <div class="flow-view" id="view-details" aria-labelledby="your-details-heading" hidden>
-          <div class="section-header flow-title-row">
-            <div>
-              <h1 class="section-title" id="your-details-heading">Your Details</h1>
-              <p class="flow-subtitle">Enter your contact details and pick a payment method to issue your cinema tickets.</p>
-            </div>
-          </div>
-
-          <div class="details-layout" id="details-layout"></div>
-        </div>
-
-        <!-- STEP 5: BOOKING CONFIRMED (ACTUAL TICKETS) -->
-        <div class="flow-view" id="view-confirmed" aria-labelledby="booking-confirmed-heading" hidden>
-          <div id="booking-confirmed-content"></div>
-        </div>
-
-        <!-- EDGE CASE: SHOWTIME NOT AVAILABLE -->
+        <!-- Edge Case: Showtime Not Available -->
         <div class="flow-view" id="view-soldout" aria-labelledby="soldout-heading" hidden>
           <div class="status-panel" id="soldout-content"></div>
         </div>
@@ -236,8 +188,8 @@
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="seat-selection.html">Seat Selection</a>
-        <a href="about.html">About Us</a>
-        <a href="contact.html">Contact Us</a>
+        <a href="booking-summary.html">Booking Summary</a>
+        <a href="seat-confirmation.html">Seat Confirmation</a>
       </div>
     </div>
   </footer>
