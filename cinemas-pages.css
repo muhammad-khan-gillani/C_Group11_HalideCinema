@@ -1509,9 +1509,23 @@ main {
 
 .quote-box {
   border: 1px solid var(--black);
+  border-top: 4px solid var(--yellow);
   border-radius: var(--radius-md);
   background: var(--surface);
   padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.spec-card,
+.info-panel {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.spec-card:hover,
+.info-panel:hover {
+  border-color: var(--black);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .quote-box h3 {
