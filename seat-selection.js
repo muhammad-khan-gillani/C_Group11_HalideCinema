@@ -591,7 +591,7 @@
     const confirmBtn = document.getElementById("confirm-booking-btn");
     if (confirmBtn) {
       confirmBtn.addEventListener("click", () => {
-        state.holdExpiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+        state.holdExpiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
         saveDraft();
         window.location.href = "seat-confirmation.html";
       });
@@ -649,7 +649,7 @@
     if (!panel) return;
 
     if (!state.holdExpiresAt) {
-      state.holdExpiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+      state.holdExpiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
       saveDraft();
     }
     const expiryDate = new Date(state.holdExpiresAt);
