@@ -1225,6 +1225,13 @@ main {
   border: 1px solid var(--black);
 }
 
+.footer-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
 .footer-links {
   display: flex;
   align-items: center;

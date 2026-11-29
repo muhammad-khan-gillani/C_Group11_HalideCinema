@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halide Cinema — Daily Showtimes &amp; Seat Booking</title>
+  <link rel="icon" type="image/png" href="assets/halide-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="cinemas-pages.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="Halide Cinema Home">
+        <img src="assets/halide-logo.png" alt="Halide Cinema" class="brand-logo" />
+        <span class="brand-sub">Cinema</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="contact.html" class="nav-link">Contact Us</a>
+        <a href="my-bookings.html" class="nav-link">My Bookings</a>
+        <a href="login.html" class="nav-link">Sign In</a>
+        <a href="register.html" class="nav-link">Register</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="header-search-btn" aria-label="Jump to showtimes search" title="Search showtimes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="bookings-btn" id="open-bookings-btn" aria-label="View your booked tickets">
+          <span>My Bookings</span>
+          <span class="bookings-count" id="bookings-count">0</span>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="index.html#now-showing" class="nav-link">Now Showing</a>
+      <a href="about.html" class="nav-link">About Us</a>
+      <a href="contact.html" class="nav-link">Contact Us</a>
+      <a href="my-bookings.html" class="nav-link">My Bookings</a>
+      <a href="login.html" class="nav-link">Sign In</a>
+      <a href="register.html" class="nav-link">Register</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="showtimes-heading">
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Halide Cinema &bull; Daily Showtimes &amp; Seat Map</span>
+          </div>
+          <h1 class="hero-title" id="showtimes-heading">Daily Showtimes</h1>
+          <p class="hero-subtitle">Filter by branch, date, or projection format, pick a slot, and reserve your seats.</p>
+
+          <form class="search-form" id="showtime-search-form" role="search">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="showtime-search" class="sr-only">Search showtimes</label>
+              <input
+                type="search"
+                id="showtime-search"
+                class="search-input"
+                placeholder="Search by movie title, genre, or branch..."
+                autocomplete="off"
+              />
+              <button type="button" class="search-clear" id="showtime-search-clear" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <button type="submit" class="btn-primary search-submit">Search</button>
+          </form>
+
+          <div class="filters-bar">
+            <div class="filter-group" id="showtime-branch-filters" role="group" aria-label="Filter by cinema branch"></div>
+          </div>
+          <div class="filters-bar">
+            <div class="filter-group" id="showtime-date-filters" role="group" aria-label="Filter by date"></div>
+            <div class="filter-group" id="showtime-format-filters" role="group" aria-label="Filter by format"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="movies-section" aria-labelledby="screenings-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" id="screenings-heading">Available Screenings</h2>
+          <span class="section-count" id="showtimes-results-count">Showing 0 screenings</span>
+        </div>
+
+        <div class="movie-grid" id="showtimes-grid"></div>
+
+        <div class="empty-state" id="showtimes-empty" hidden>
+          <h3>No screenings match your selection</h3>
+          <p>Try selecting another branch, date, or projection format.</p>
+          <button type="button" class="btn-primary" id="reset-showtimes-btn">Show All Screenings</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/halide-logo.png" alt="Halide" class="footer-logo" />
+        <span>&copy; 2026 Halide Cinema. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="cinemas.html">Cinemas</a>
+        <a href="cinema-details.html">Cinema Details</a>
+        <a href="showtimes.html">Showtimes</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="my-bookings.html">My Bookings</a>
+        <a href="login.html">Sign In</a>
+        <a href="register.html">Register</a>
+      </div>
+      <p class="footer-note">Movie images are AI generated by Antigravity.</p>
+    </div>
+  </footer>
+
+  <!-- My Bookings Modal -->
+  <div class="modal-backdrop" id="my-bookings-modal" role="dialog" aria-modal="true" aria-labelledby="my-bookings-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="my-bookings-title">My Bookings</h3>
+        <button type="button" class="modal-close" id="close-my-bookings" aria-label="Close my bookings">&times;</button>
+      </div>
+      <div class="modal-body" id="my-bookings-body"></div>
+    </div>
+  </div>
+
+  <script src="cinemas.js"></script>
+</body>
+</html>
