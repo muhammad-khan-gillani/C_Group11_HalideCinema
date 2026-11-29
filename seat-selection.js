@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = "halide_cinema_bookings_v1";
   const DRAFT_KEY = "halide_booking_draft_v1";
-  const MAX_SEATS = 8;
+  const MAX_SEATS = 10;
   const ROWS = ["A", "B", "C", "D", "E"];
   const SEATS_PER_ROW = 8;
   const DATES = ["Today", "Tomorrow", "Sat, Nov 29", "Sun, Nov 30"];
