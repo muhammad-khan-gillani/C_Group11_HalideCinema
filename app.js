@@ -681,6 +681,7 @@
           ref,
           movieId: movie.id,
           movieTitle: movie.title,
+          poster: movie.poster,
           date: state.booking.date,
           time: state.booking.time,
           screen: slotObj.screen,

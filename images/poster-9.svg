@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-label="Echoes of Mohenjo poster illustration">
+  <defs>
+    <linearGradient id="desertNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#080B18"/>
+      <stop offset="60%" stop-color="#171E38"/>
+      <stop offset="100%" stop-color="#1F1612"/>
+    </linearGradient>
+    <radialGradient id="holoGlow" cx="50%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#FFD54F" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#F5B841" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#080B18" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#desertNight)"/>
+  <!-- Stars -->
+  <g fill="#E2E8F0" fill-opacity="0.7">
+    <circle cx="90" cy="110" r="1.8"/><circle cx="180" cy="70" r="1.5"/><circle cx="420" cy="85" r="2"/>
+    <circle cx="510" cy="150" r="1.5"/><circle cx="130" cy="210" r="1.3"/><circle cx="470" cy="240" r="1.7"/>
+  </g>
+  <circle cx="300" cy="375" r="250" fill="url(#holoGlow)"/>
+  <!-- Holographic Constellation Rings -->
+  <g fill="none" stroke="#F5B841" stroke-opacity="0.75">
+    <circle cx="300" cy="365" r="135" stroke-width="2" stroke-dasharray="10 6"/>
+    <circle cx="300" cy="365" r="95" stroke-width="1.5"/>
+    <polygon points="300,245 405,425 195,425" stroke-width="2" stroke-opacity="0.65"/>
+    <polygon points="300,485 405,305 195,305" stroke-width="1.5" stroke-opacity="0.45"/>
+  </g>
+  <circle cx="300" cy="365" r="18" fill="#FFF3C4"/>
+  <!-- Hologram vertical beam -->
+  <polygon points="245,670 355,670 430,365 170,365" fill="#F5B841" fill-opacity="0.12"/>
+  <!-- Ancient Brick Ruins Silhouette -->
+  <path d="M0 680 H155 V560 H225 V620 H375 V550 H455 V665 H600 V900 H0 Z" fill="#120E0D"/>
+  <rect x="240" y="645" width="120" height="45" fill="#0B0908" stroke="#F5B841" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Lone explorer silhouette -->
+  <circle cx="300" cy="610" r="10" fill="#F5B841"/>
+  <path d="M286 670 L292 624 H308 L314 670 Z" fill="#0A0807"/>
+</svg>
