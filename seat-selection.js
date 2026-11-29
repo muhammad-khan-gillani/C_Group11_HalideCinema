@@ -1182,10 +1182,22 @@
       }
     });
 
+    let allowUnload = false;
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!allowUnload && state.selectedSeats.length > 0) {
+        const message = "You have selected seats. Are you sure you want to leave this page?";
+        e.preventDefault();
+        e.returnValue = message;
+        return message;
+      }
+    });
+
     const continueBtn = document.getElementById("continue-summary-btn");
     if (continueBtn) {
       continueBtn.addEventListener("click", () => {
         if (state.selectedSeats.length > 0) {
+          allowUnload = true;
           saveDraft();
           window.location.href = "booking-summary.html";
         }
