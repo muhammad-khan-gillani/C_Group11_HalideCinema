@@ -601,7 +601,25 @@
   /* ------------------------------
      PAGE 3: SEAT CONFIRMATION
      ------------------------------ */
+  let holdTimerInterval = null;
+
+  function clearHoldTimer() {
+    if (holdTimerInterval) {
+      clearInterval(holdTimerInterval);
+      holdTimerInterval = null;
+    }
+  }
+
+  function formatCountdown(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return [hours, minutes, seconds].map((n) => String(n).padStart(2, "0")).join(":");
+  }
+
   function showConfirmationStage(stageName) {
+    clearHoldTimer();
     state.confirmStage = stageName;
     const securedEl = document.getElementById("view-secured");
     const detailsEl = document.getElementById("view-details");
@@ -653,8 +671,11 @@
         Your seats (<strong>${escapeHtml(sortedSeats.join(", "))}</strong>) for <strong>${escapeHtml(movie.title)}</strong> are temporarily held.
       </p>
 
-      <div class="hold-notice-box" role="note">
-        NOTE: Failure to complete payment in 12 hours cancels booking.
+      <div class="hold-notice-box" role="timer" aria-live="off">
+        <div class="hold-timer-display" id="hold-countdown-timer">12:00:00</div>
+        <p class="hold-timer-message" id="hold-timer-message">
+          Complete your payment before the timer runs out to keep your selected seats.
+        </p>
         <span class="hold-expiry-meta">Reservation hold valid until ${escapeHtml(expiryLabel)}</span>
       </div>
 
@@ -670,6 +691,25 @@
         <button type="button" class="btn-primary" id="proceed-checkout-btn">Checkout &rarr;</button>
       </div>
     `;
+
+    const timerEl = document.getElementById("hold-countdown-timer");
+    const messageEl = document.getElementById("hold-timer-message");
+
+    const updateHoldTimer = () => {
+      const remainingMs = expiryDate.getTime() - Date.now();
+      if (timerEl) {
+        timerEl.textContent = formatCountdown(remainingMs);
+      }
+      if (remainingMs <= 0) {
+        if (messageEl) {
+          messageEl.textContent = "Your 12-hour reservation hold has expired.";
+        }
+        clearHoldTimer();
+      }
+    };
+
+    updateHoldTimer();
+    holdTimerInterval = setInterval(updateHoldTimer, 1000);
 
     document.getElementById("proceed-checkout-btn").addEventListener("click", () => {
       showConfirmationStage("details");

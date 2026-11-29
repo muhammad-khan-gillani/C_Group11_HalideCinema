@@ -770,8 +770,24 @@
   background: var(--yellow-soft);
   border: 1px solid var(--yellow);
   border-radius: var(--radius-sm);
-  padding: 12px 16px;
+  padding: 14px 16px;
   margin-bottom: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--black);
+}
+
+.hold-timer-display {
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--black);
+}
+
+.hold-timer-message {
+  margin: 6px 0 0;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--black);
