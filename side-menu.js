@@ -27,20 +27,17 @@
       ]
     },
     {
-      title: "Booking & Payment",
+      title: "Booking & Tickets",
       links: [
         { label: "Seat Selection", path: "seat-selection.html", file: "seat-selection.html" },
         { label: "Booking Summary", path: "booking-summary.html", file: "booking-summary.html" },
         { label: "Seat Confirmation", path: "seat-confirmation.html", file: "seat-confirmation.html" },
-        { label: "Checkout", path: "pages/checkout.html", file: "checkout.html" },
-        { label: "Payment", path: "pages/payment.html", file: "payment.html" },
-        { label: "Payment Result", path: "pages/payment-result.html", file: "payment-result.html" }
+        { label: "My Bookings", path: "my-bookings.html", file: "my-bookings.html" }
       ]
     },
     {
-      title: "Bookings & Account",
+      title: "Account",
       links: [
-        { label: "My Bookings", path: "my-bookings.html", file: "my-bookings.html" },
         { label: "Sign In", path: "login.html", file: "login.html" },
         { label: "Register", path: "register.html", file: "register.html" }
       ]

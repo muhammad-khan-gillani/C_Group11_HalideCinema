@@ -672,7 +672,28 @@
     `;
 
     document.getElementById("proceed-checkout-btn").addEventListener("click", () => {
-      showConfirmationStage("details");
+      try {
+        localStorage.setItem(
+          "halide_checkout_draft_v1",
+          JSON.stringify({
+            movieId: movie.id,
+            date: state.date,
+            time: slot.time,
+            seats: sortedSeats,
+            name: state.guestName || "",
+            email: state.guestEmail || ""
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      const params = new URLSearchParams({
+        movie: movie.id,
+        date: state.date,
+        time: slot.time,
+        seats: sortedSeats.join(",")
+      });
+      window.location.href = `pages/checkout.html?${params.toString()}`;
     });
   }
 
