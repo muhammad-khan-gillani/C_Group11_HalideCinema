@@ -14,7 +14,8 @@ function show(el) { if (el) el.hidden = false; }
 (function populateResult() {
   let data = {};
   try {
-    data = JSON.parse(localStorage.getItem('halide_payment_result') || '{}');
+    // Key written by payment.js — must match halide_payment_result_v1
+    data = JSON.parse(localStorage.getItem('halide_payment_result_v1') || '{}');
   } catch (_) {}
 
   /* ── Hero ── */
@@ -25,36 +26,41 @@ function show(el) { if (el) el.hidden = false; }
 
   if (data.bookingRef) {
     setText('result-booking-ref', data.bookingRef);
-    setText('ticket-trans-id', 'Trans. ' + (data.transactionId || '—'));
-    setText('res-trans-id', data.transactionId || '—');
+    setText('ticket-trans-id',    'Trans. ' + (data.transactionId || '—'));
+    setText('res-trans-id',       data.transactionId || '—');
   }
 
   /* ── Ticket card ── */
-  if (data.movieTitle)  setText('ticket-movie-title', data.movieTitle);
-  if (data.badge)       setText('ticket-badge', data.badge);
-  if (data.movieMeta)   setText('ticket-datetime', data.movieMeta);
+  if (data.movieTitle) setText('ticket-movie-title', data.movieTitle);
 
-  if (data.name) {
-    setText('ticket-guest', data.name);
-    setText('summary-guest-name', data.name);
-  }
+  // Badge from checkout.js fields: rating • format
+  const badge = [data.rating, data.format].filter(Boolean).join(' • ');
+  if (badge) setText('ticket-badge', badge);
 
-  if (data.seats && data.seats.length) {
+  // Date/time from checkout.js fields: date, time, screen
+  const datetime = [data.date, data.time, data.screen].filter(Boolean).join(' • ');
+  if (datetime) setText('ticket-datetime', datetime);
+
+  if (data.name)  setText('ticket-guest', data.name);
+  if (data.cinema) setText('ticket-cinema', data.cinema);
+
+  if (Array.isArray(data.seats) && data.seats.length) {
     setText('ticket-seats', data.seats.join(', '));
   } else {
     setText('ticket-seats', '—');
   }
 
   /* ── Payment summary ── */
-  const tickets  = data.ticketCount  || 2;
-  const price    = data.ticketPrice  || 15;
-  const fee      = data.bookingFee   || 1.5;
-  const addons   = data.addonsTotal  || 0;
-  const discount = data.discount     || 0;
-  const total    = (tickets * price) + fee + addons - discount;
+  // checkout.js fields: ticketPrice, fee, addonsTotal, discount
+  const seatCount = Array.isArray(data.seats) ? data.seats.length : 2;
+  const price     = typeof data.ticketPrice === 'number' ? data.ticketPrice : 15;
+  const fee       = typeof data.fee         === 'number' ? data.fee         : 1.5;
+  const addons    = typeof data.addonsTotal === 'number' ? data.addonsTotal : 0;
+  const discount  = typeof data.discount    === 'number' ? data.discount    : 0;
+  const total     = (seatCount * price) + fee + addons - discount;
 
-  setText('res-tickets-label', `Tickets (${tickets} × $${price.toFixed(2)})`);
-  setText('res-tickets-price', `$${(tickets * price).toFixed(2)}`);
+  setText('res-tickets-label', `Tickets (${seatCount} × $${price.toFixed(2)})`);
+  setText('res-tickets-price', `$${(seatCount * price).toFixed(2)}`);
   setText('res-fee-price',     `$${fee.toFixed(2)}`);
   setText('res-total',         `$${total.toFixed(2)}`);
 
@@ -83,23 +89,23 @@ function show(el) { if (el) el.hidden = false; }
     }
   }
 
-  /* ── Save to My Bookings in localStorage ── */
+  /* ── Save to My Bookings — uses correct key from global.js ── */
   if (data.bookingRef) {
     try {
-      const bookings = JSON.parse(localStorage.getItem('halide_bookings') || '[]');
+      const bookings = JSON.parse(localStorage.getItem('halide_cinema_bookings_v1') || '[]');
       const alreadySaved = bookings.some(b => b.bookingRef === data.bookingRef);
       if (!alreadySaved) {
         bookings.push({
           bookingRef:    data.bookingRef,
           movieTitle:    data.movieTitle  || 'Unknown Film',
-          movieMeta:     data.movieMeta   || '',
+          movieMeta:     [data.date, data.time].filter(Boolean).join(' • ') || '',
           seats:         data.seats       || [],
           total:         total.toFixed(2),
           paidAt:        data.paidAt      || new Date().toISOString(),
         });
-        localStorage.setItem('halide_bookings', JSON.stringify(bookings));
+        localStorage.setItem('halide_cinema_bookings_v1', JSON.stringify(bookings));
 
-        // Update the bookings count badge
+        // Update the bookings count badge (global.js may also do this)
         const countEl = document.getElementById('bookings-count');
         if (countEl) countEl.textContent = bookings.length;
       }
@@ -161,8 +167,8 @@ const bookAnotherBtn = document.getElementById('book-another-btn');
 if (bookAnotherBtn) {
   bookAnotherBtn.addEventListener('click', () => {
     // Clear checkout and payment drafts so a fresh booking can begin
-    localStorage.removeItem('halide_checkout_draft');
-    localStorage.removeItem('halide_payment_result');
+    localStorage.removeItem('halide_checkout_draft_v1');
+    localStorage.removeItem('halide_payment_result_v1');
     window.location.href = '../index.html#now-showing';
   });
 }

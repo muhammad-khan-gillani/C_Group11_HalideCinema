@@ -53,15 +53,25 @@ function clearError(input, errorEl) {
 /* ─────────────────────────── POPULATE SUMMARY FROM LOCALSTORAGE ─────── */
 (function populateSummary() {
   try {
-    const draft = JSON.parse(localStorage.getItem('halide_checkout_draft') || '{}');
+    // Key written by checkout.js via global.js → halide_checkout_draft_v1
+    const draft = JSON.parse(localStorage.getItem('halide_checkout_draft_v1') || '{}');
 
     // Movie info
     if (draft.movieTitle) setText('summary-movie-title', draft.movieTitle);
-    if (draft.movieMeta)  setText('summary-movie-meta',  draft.movieMeta);
-    if (draft.badge)      setText('summary-badge',        draft.badge);
-    if (draft.posterSrc) {
+
+    // Build meta string from individual fields saved by checkout.js
+    const meta = [draft.date, draft.time, draft.screen].filter(Boolean).join(' • ');
+    if (meta) setText('summary-movie-meta', meta);
+
+    // Badge: rating • format
+    const badge = [draft.rating, draft.format].filter(Boolean).join(' • ');
+    if (badge) setText('summary-badge', badge);
+
+    // Poster image (checkout.js saves as "poster")
+    const posterSrc = draft.poster || draft.posterSrc;
+    if (posterSrc) {
       const img = document.getElementById('summary-poster');
-      if (img) { img.src = draft.posterSrc; img.alt = draft.movieTitle || ''; }
+      if (img) { img.src = posterSrc; img.alt = draft.movieTitle || ''; }
     }
 
     // Guest details
@@ -69,22 +79,22 @@ function clearError(input, errorEl) {
     if (draft.email) setText('summary-guest-email', draft.email);
 
     // Seats
-    if (draft.seats && draft.seats.length) {
+    if (Array.isArray(draft.seats) && draft.seats.length) {
       setText('summary-guest-seats', draft.seats.join(', '));
     }
 
-    // Pricing
-    const tickets = draft.ticketCount || 2;
-    const price   = draft.ticketPrice || 15;
-    const fee     = draft.bookingFee  || 1.5;
-    const addons  = draft.addonsTotal || 0;
-    const discount = draft.discount   || 0;
-    const total    = (tickets * price) + fee + addons - discount;
+    // Pricing — checkout.js uses: ticketPrice, fee, addonsTotal, discount
+    const seats    = Array.isArray(draft.seats) ? draft.seats.length : 2;
+    const price    = typeof draft.ticketPrice   === 'number' ? draft.ticketPrice   : 15;
+    const fee      = typeof draft.fee           === 'number' ? draft.fee           : 1.5;
+    const addons   = typeof draft.addonsTotal   === 'number' ? draft.addonsTotal   : 0;
+    const discount = typeof draft.discount      === 'number' ? draft.discount      : 0;
+    const total    = (seats * price) + fee + addons - discount;
 
-    setText('summary-tickets-label', `Tickets (${tickets} × $${price.toFixed(2)})`);
-    setText('summary-tickets-price', `$${(tickets * price).toFixed(2)}`);
-    setText('summary-fee-price', `$${fee.toFixed(2)}`);
-    setText('summary-total', `$${total.toFixed(2)}`);
+    setText('summary-tickets-label', `Tickets (${seats} × $${price.toFixed(2)})`);
+    setText('summary-tickets-price', `$${(seats * price).toFixed(2)}`);
+    setText('summary-fee-price',     `$${fee.toFixed(2)}`);
+    setText('summary-total',         `$${total.toFixed(2)}`);
 
     if (addons > 0) {
       setText('summary-addons-label', 'Concessions');
@@ -226,10 +236,12 @@ function simulatePayment(method, btn, btnTextEl) {
   if (btnTextEl) btnTextEl.textContent = 'Processing…';
 
   setTimeout(() => {
-    // Store result for payment-result page
-    const draft = JSON.parse(localStorage.getItem('halide_checkout_draft') || '{}');
+    // Read draft using the correct key written by checkout.js via global.js
+    const draft = JSON.parse(localStorage.getItem('halide_checkout_draft_v1') || '{}');
     const ref = 'HC' + Math.random().toString(36).slice(2, 8).toUpperCase();
-    localStorage.setItem('halide_payment_result', JSON.stringify({
+
+    // Write result using the correct key expected by global.js + payment-result.js
+    localStorage.setItem('halide_payment_result_v1', JSON.stringify({
       ...draft,
       paymentMethod: method,
       transactionId: 'TP' + Math.random().toString(36).slice(2, 10).toUpperCase(),
