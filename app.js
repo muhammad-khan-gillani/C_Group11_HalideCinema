@@ -166,11 +166,19 @@
 
     const headerSearchBtn = document.getElementById("header-search-btn");
     const searchInput = document.getElementById("movie-search");
-    if (headerSearchBtn && searchInput) {
+    if (headerSearchBtn) {
       headerSearchBtn.addEventListener("click", () => {
-        searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(() => searchInput.focus(), 180);
+        if (searchInput) {
+          searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => searchInput.focus(), 180);
+        } else {
+          window.location.href = "index.html#movie-search";
+        }
       });
+    }
+
+    if (searchInput && window.location.hash === "#movie-search") {
+      setTimeout(() => searchInput.focus(), 150);
     }
 
     const openBookingsBtn = document.getElementById("open-bookings-btn");

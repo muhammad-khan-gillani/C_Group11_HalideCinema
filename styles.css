@@ -128,7 +128,8 @@ a {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
+  white-space: nowrap;
 }
 
 .nav-link {
@@ -1249,7 +1250,7 @@ main {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 820px) {
   .nav-links,
   .brand-sub {
     display: none;
@@ -1258,6 +1259,9 @@ main {
   .mobile-menu-btn {
     display: inline-flex;
   }
+}
+
+@media (max-width: 640px) {
 
   .hero {
     padding: 20px 0 18px;
