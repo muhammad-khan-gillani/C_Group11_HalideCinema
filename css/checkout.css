@@ -1,0 +1,652 @@
+/* Halide Cinema — Checkout Page Specific Styles (checkout.html) */
+
+/* Top Band & Seat Hold Timer */
+.checkout-top-band {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 0 22px;
+}
+
+.checkout-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.hold-timer-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--white);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.hold-timer-card.is-warning {
+  background: var(--yellow-soft);
+  border-color: var(--black);
+}
+
+.hold-timer-card.is-expired {
+  background: var(--error-bg);
+  border-color: var(--error);
+}
+
+.hold-timer-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--yellow);
+  border: 1px solid var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--black);
+}
+
+.hold-timer-card.is-expired .hold-timer-icon {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--white);
+}
+
+.hold-timer-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.hold-timer-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.hold-timer-value {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--black);
+}
+
+.hold-refresh-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--black);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hold-refresh-btn[hidden] {
+  display: none;
+}
+
+.hold-refresh-btn:hover {
+  background: var(--yellow);
+}
+
+/* Main Checkout Layout */
+.page-section {
+  padding: 28px 0 56px;
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-card,
+.summary-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-card {
+  position: sticky;
+  top: 84px;
+}
+
+.card-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.section-hint {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.section-subcopy {
+  margin: 0 0 20px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Delivery Method Options */
+.checkout-subsection {
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.subsection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.optional-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.delivery-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.delivery-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.delivery-option:hover {
+  border-color: var(--black);
+}
+
+.delivery-option.selected {
+  background: var(--yellow);
+  border-color: var(--black);
+}
+
+.delivery-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.delivery-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.delivery-option.selected .delivery-meta {
+  color: var(--black);
+}
+
+/* Concessions / Add-Ons */
+.addons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.addon-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.addon-card:hover {
+  border-color: var(--black);
+}
+
+.addon-card.selected {
+  background: var(--yellow-soft);
+  border-color: var(--black);
+}
+
+.addon-checkbox {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--black);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.addon-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.addon-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.addon-desc {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.addon-price {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--black);
+  white-space: nowrap;
+}
+
+/* Form Actions */
+.checkout-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.checkout-submit-btn {
+  padding: 11px 22px;
+  min-width: 210px;
+}
+
+/* Right Column Summary Card */
+.summary-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.summary-heading {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.summary-edit-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.summary-edit-btn:hover {
+  background: var(--surface);
+  border-color: var(--black);
+}
+
+.screening-switcher {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.screening-switcher[hidden] {
+  display: none;
+}
+
+.screening-switcher .field-group {
+  margin-bottom: 10px;
+}
+
+.screening-switcher .field-input {
+  height: 36px;
+  font-size: 0.8125rem;
+}
+
+.switcher-seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.seat-qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--black);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qty-btn:hover:not(:disabled) {
+  border-color: var(--black);
+  background: var(--yellow);
+}
+
+.qty-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.qty-value {
+  min-width: 18px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Movie Bar & Seats */
+.booking-movie-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+}
+
+.booking-thumb {
+  width: 84px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--black);
+  flex-shrink: 0;
+  background: #141416;
+}
+
+.booking-movie-info {
+  min-width: 0;
+}
+
+.booking-badge-row {
+  margin-bottom: 3px;
+}
+
+.summary-format-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--white);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.booking-movie-name {
+  margin: 0 0 2px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.booking-movie-meta {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.summary-seats-block {
+  margin-bottom: 14px;
+}
+
+.summary-seats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.summary-block-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.seats-count-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.seat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seat-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 5px;
+  background: var(--yellow);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Promo Code */
+.promo-section {
+  margin-bottom: 14px;
+}
+
+.promo-section .summary-block-label {
+  margin-bottom: 6px;
+}
+
+.promo-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.promo-input {
+  height: 38px;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+}
+
+.promo-apply-btn {
+  height: 38px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.promo-feedback {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.promo-feedback.is-success {
+  color: var(--success);
+}
+
+.promo-feedback.is-error {
+  color: var(--error);
+}
+
+.promo-feedback[hidden] {
+  display: none;
+}
+
+.receipt-discount {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.total-amount {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.trust-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.trust-list svg {
+  flex-shrink: 0;
+  color: var(--black);
+}
+
+/* Checkout Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: 20px;
+  }
+
+  .checkout-card,
+  .summary-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .checkout-top-band {
+    padding: 18px 0 16px;
+  }
+
+  .checkout-top-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hold-timer-card {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hold-timer-text {
+    margin-right: auto;
+  }
+
+  .page-section {
+    padding: 20px 0 40px;
+  }
+
+  .checkout-card,
+  .summary-card {
+    padding: 18px 16px;
+  }
+
+  .delivery-grid,
+  .addons-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .checkout-submit-btn,
+  .checkout-actions .btn-secondary {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .booking-movie-bar {
+    flex-wrap: wrap;
+  }
+
+  .promo-input-row {
+    flex-direction: column;
+  }
+
+  .promo-apply-btn {
+    width: 100%;
+  }
+
+  .card-section-head,
+  .summary-card-head {
+    flex-wrap: wrap;
+  }
+}
