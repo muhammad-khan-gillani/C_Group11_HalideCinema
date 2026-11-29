@@ -642,6 +642,14 @@
       minute: "2-digit"
     });
 
+    const checkoutParams = new URLSearchParams({
+      movie: movie.id,
+      date: state.date,
+      time: slot.time,
+      seats: sortedSeats.join(",")
+    });
+    const checkoutUrl = `pages/checkout.html?${checkoutParams.toString()}`;
+
     panel.innerHTML = `
       <div class="status-icon status-success" aria-hidden="true">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
@@ -667,7 +675,7 @@
 
       <div class="status-actions">
         <a href="booking-summary.html" class="btn-secondary">&larr; Back to Summary</a>
-        <button type="button" class="btn-primary" id="proceed-checkout-btn">Checkout &rarr;</button>
+        <a href="${escapeHtml(checkoutUrl)}" class="btn-primary" id="proceed-checkout-btn">Checkout &rarr;</a>
       </div>
     `;
 
@@ -687,13 +695,6 @@
       } catch {
         // Ignore storage errors
       }
-      const params = new URLSearchParams({
-        movie: movie.id,
-        date: state.date,
-        time: slot.time,
-        seats: sortedSeats.join(",")
-      });
-      window.location.href = `pages/checkout.html?${params.toString()}`;
     });
   }
 
