@@ -108,6 +108,33 @@
 
   const DATES = ["Today", "Tomorrow", "Sat, Nov 29", "Sun, Nov 30"];
   const STORAGE_KEY = "halide_cinema_bookings_v1";
+  const USERS_KEY = "halide_cinema_users_v1";
+  const SESSION_KEY = "halide_cinema_session_v1";
+  const REMEMBER_KEY = "halide_cinema_remember_v1";
+
+  const DEFAULT_BOOKINGS = [
+    {
+      ref: "HLD-4092",
+      movieId: "inception",
+      movieTitle: "Inception",
+      poster: "assets/posters/inception.svg",
+      date: "Today",
+      time: "7:00 PM",
+      screen: "Screen 1 (IMAX)",
+      seats: ["A1", "A2"],
+      name: "Guest User",
+      email: "guest@halidecinema.com",
+      total: 30.0
+    }
+  ];
+
+  const DEFAULT_USERS = [
+    {
+      fullName: "Guest User",
+      email: "guest@halidecinema.com",
+      password: "cinema123"
+    }
+  ];
 
   const state = {
     searchQuery: "",
@@ -120,10 +147,14 @@
   function getBookings() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
+      if (raw === null) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_BOOKINGS));
+        return [...DEFAULT_BOOKINGS];
+      }
+      const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
     } catch {
-      return [];
+      return [...DEFAULT_BOOKINGS];
     }
   }
 
@@ -194,8 +225,10 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         const bookingModal = document.getElementById("booking-modal");
+        const detailsModal = document.getElementById("booking-details-modal");
         if (bookingModal && !bookingModal.hidden) bookingModal.hidden = true;
         if (myBookingsModal && !myBookingsModal.hidden) myBookingsModal.hidden = true;
+        if (detailsModal && !detailsModal.hidden) detailsModal.hidden = true;
       }
     });
   }
@@ -648,6 +681,7 @@
           ref,
           movieId: movie.id,
           movieTitle: movie.title,
+          poster: movie.poster,
           date: state.booking.date,
           time: state.booking.time,
           screen: slotObj.screen,
@@ -718,6 +752,376 @@
     modal.hidden = false;
   }
 
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function setFieldError(input, errorId, msg) {
+    const errEl = document.getElementById(errorId);
+    if (msg) {
+      input.classList.add("has-error");
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.hidden = false;
+      }
+    } else {
+      input.classList.remove("has-error");
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.hidden = true;
+      }
+    }
+  }
+
+  function getUsers() {
+    try {
+      const raw = localStorage.getItem(USERS_KEY);
+      if (raw === null) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(DEFAULT_USERS));
+        return [...DEFAULT_USERS];
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_USERS];
+    } catch {
+      return [...DEFAULT_USERS];
+    }
+  }
+
+  function saveUsers(users) {
+    try {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    } catch {
+      // Ignore storage quota errors in restricted environments
+    }
+  }
+
+  function getSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveSession(user, remember) {
+    const payload = JSON.stringify({ fullName: user.fullName, email: user.email });
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      if (remember) {
+        localStorage.setItem(SESSION_KEY, payload);
+        localStorage.setItem(REMEMBER_KEY, user.email);
+      } else {
+        sessionStorage.setItem(SESSION_KEY, payload);
+        localStorage.removeItem(REMEMBER_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  // Account Login (4-state vertical prototype: Empty -> Filled -> Error -> Success)
+  function initLoginPage() {
+    const form = document.getElementById("login-form");
+    const formView = document.getElementById("login-form-view");
+    const successView = document.getElementById("login-success-view");
+    if (!form || !formView || !successView) return;
+
+    const emailEl = document.getElementById("login-email");
+    const passwordEl = document.getElementById("login-password");
+    const rememberEl = document.getElementById("remember-me");
+    const bannerEl = document.getElementById("login-error-banner");
+    const detailEl = document.getElementById("login-error-detail");
+    const successSubEl = document.getElementById("login-success-subtitle");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const showSuccess = (user) => {
+      if (successSubEl) {
+        successSubEl.textContent = `Signed in as ${user.fullName} (${user.email}).`;
+      }
+      formView.hidden = true;
+      successView.hidden = false;
+    };
+
+    try {
+      const rememberedEmail = localStorage.getItem(REMEMBER_KEY);
+      if (rememberedEmail && emailEl) {
+        emailEl.value = rememberedEmail;
+        if (rememberEl) rememberEl.checked = true;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const activeSession = getSession();
+    if (activeSession) {
+      showSuccess(activeSession);
+    }
+
+    [
+      [emailEl, "login-email-error"],
+      [passwordEl, "login-password-error"]
+    ].forEach(([el, errId]) => {
+      el.addEventListener("input", () => {
+        setFieldError(el, errId, "");
+        if (bannerEl) bannerEl.hidden = true;
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+      let hasErrors = false;
+
+      if (!email || !isValidEmail(email)) {
+        setFieldError(emailEl, "login-email-error", "Please enter a valid email address.");
+        hasErrors = true;
+      }
+
+      if (!password) {
+        setFieldError(passwordEl, "login-password-error", "Please enter your password.");
+        hasErrors = true;
+      }
+
+      if (hasErrors) {
+        if (detailEl) detailEl.textContent = "Please enter your email and password to continue.";
+        if (bannerEl) bannerEl.hidden = false;
+        return;
+      }
+
+      const matchedUser = getUsers().find(
+        (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+      );
+
+      if (!matchedUser) {
+        setFieldError(emailEl, "login-email-error", " ");
+        setFieldError(passwordEl, "login-password-error", " ");
+        document.getElementById("login-email-error").hidden = true;
+        document.getElementById("login-password-error").hidden = true;
+        if (detailEl) detailEl.textContent = "Email or password is incorrect. Please try again.";
+        if (bannerEl) bannerEl.hidden = false;
+        return;
+      }
+
+      saveSession(matchedUser, Boolean(rememberEl && rememberEl.checked));
+      showSuccess(matchedUser);
+    });
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        clearSession();
+        form.reset();
+        setFieldError(emailEl, "login-email-error", "");
+        setFieldError(passwordEl, "login-password-error", "");
+        if (bannerEl) bannerEl.hidden = true;
+        successView.hidden = true;
+        formView.hidden = false;
+      });
+    }
+  }
+
+  // Register Page
+  function initRegisterPage() {
+    const form = document.getElementById("register-form");
+    const formView = document.getElementById("register-form-view");
+    const successView = document.getElementById("register-success-view");
+    if (!form || !formView || !successView) return;
+
+    const nameEl = document.getElementById("register-name");
+    const emailEl = document.getElementById("register-email");
+    const passwordEl = document.getElementById("register-password");
+    const confirmEl = document.getElementById("register-confirm");
+    const bannerEl = document.getElementById("register-error-banner");
+    const successSubEl = document.getElementById("register-success-subtitle");
+
+    [
+      [nameEl, "register-name-error"],
+      [emailEl, "register-email-error"],
+      [passwordEl, "register-password-error"],
+      [confirmEl, "register-confirm-error"]
+    ].forEach(([el, errId]) => {
+      el.addEventListener("input", () => {
+        setFieldError(el, errId, "");
+        if (bannerEl) bannerEl.hidden = true;
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fullName = nameEl.value.trim();
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+      const confirm = confirmEl.value;
+      let hasErrors = false;
+
+      if (!fullName) {
+        setFieldError(nameEl, "register-name-error", "Please enter your full name.");
+        hasErrors = true;
+      }
+
+      if (!email || !isValidEmail(email)) {
+        setFieldError(emailEl, "register-email-error", "Please enter a valid email address.");
+        hasErrors = true;
+      } else if (getUsers().some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+        setFieldError(emailEl, "register-email-error", "An account with this email already exists.");
+        hasErrors = true;
+      }
+
+      if (password.length < 6) {
+        setFieldError(passwordEl, "register-password-error", "Password must be at least 6 characters.");
+        hasErrors = true;
+      }
+
+      if (!confirm || confirm !== password) {
+        setFieldError(confirmEl, "register-confirm-error", "Passwords do not match.");
+        hasErrors = true;
+      }
+
+      if (hasErrors) {
+        if (bannerEl) bannerEl.hidden = false;
+        return;
+      }
+
+      const newUser = { fullName, email, password };
+      const users = getUsers();
+      users.push(newUser);
+      saveUsers(users);
+      saveSession(newUser, true);
+
+      if (successSubEl) {
+        successSubEl.textContent = `Welcome, ${fullName}! Your account (${email}) is ready.`;
+      }
+      formView.hidden = true;
+      successView.hidden = false;
+    });
+  }
+
+  // My Bookings Page
+  function getBookingPoster(booking) {
+    if (booking.poster) return booking.poster;
+    const movie = MOVIES.find((m) => m.id === booking.movieId);
+    return movie ? movie.poster : "assets/posters/inception.svg";
+  }
+
+  function initMyBookingsPage() {
+    const listEl = document.getElementById("bookings-page-list");
+    const emptyEl = document.getElementById("bookings-page-empty");
+    const countEl = document.getElementById("bookings-page-count");
+    const detailsModal = document.getElementById("booking-details-modal");
+    const detailsBody = document.getElementById("booking-details-body");
+    const closeDetailsBtn = document.getElementById("close-booking-details");
+    if (!listEl) return;
+
+    const openDetailsModal = (booking) => {
+      if (!detailsModal || !detailsBody) return;
+      const poster = getBookingPoster(booking);
+      detailsBody.innerHTML = `
+        <div class="booking-movie-bar">
+          <img src="${escapeHtml(poster)}" alt="${escapeHtml(booking.movieTitle)} poster" class="booking-thumb" />
+          <div>
+            <h4 class="booking-movie-name">${escapeHtml(booking.movieTitle)}</h4>
+            <div class="booking-movie-meta">Ref: <strong>${escapeHtml(booking.ref)}</strong> &bull; Confirmed</div>
+          </div>
+        </div>
+
+        <div class="receipt-box">
+          <div class="receipt-row"><span>Date &amp; Time</span><span>${escapeHtml(booking.date)} &bull; ${escapeHtml(booking.time)}</span></div>
+          <div class="receipt-row"><span>Screen</span><span>${escapeHtml(booking.screen)}</span></div>
+          <div class="receipt-row"><span>Seats (${booking.seats.length})</span><span>${escapeHtml(booking.seats.join(", "))}</span></div>
+          <div class="receipt-row"><span>Guest</span><span>${escapeHtml(booking.name || "Guest User")}</span></div>
+          <div class="receipt-row"><span>Total Paid</span><span>${formatMoney(booking.total)}</span></div>
+        </div>
+
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary" id="details-cancel-booking">Cancel Booking</button>
+          <button type="button" class="btn-primary" id="details-close-btn">Close</button>
+        </div>
+      `;
+
+      document.getElementById("details-close-btn").addEventListener("click", () => {
+        detailsModal.hidden = true;
+      });
+      document.getElementById("details-cancel-booking").addEventListener("click", () => {
+        const updated = getBookings().filter((b) => b.ref !== booking.ref);
+        saveBookings(updated);
+        detailsModal.hidden = true;
+        renderBookingsPage();
+      });
+
+      detailsModal.hidden = false;
+    };
+
+    const renderBookingsPage = () => {
+      const bookings = getBookings();
+      if (countEl) {
+        countEl.textContent = `${bookings.length} ${bookings.length === 1 ? "booking" : "bookings"}`;
+      }
+
+      if (bookings.length === 0) {
+        listEl.innerHTML = "";
+        if (emptyEl) emptyEl.hidden = false;
+        return;
+      }
+
+      if (emptyEl) emptyEl.hidden = true;
+
+      listEl.innerHTML = bookings
+        .map(
+          (b) => `
+          <article class="booking-detail-card">
+            <img src="${escapeHtml(getBookingPoster(b))}" alt="${escapeHtml(b.movieTitle)} poster" class="booking-card-poster" />
+            <div class="booking-card-content">
+              <div class="booking-card-top">
+                <h2 class="booking-card-title">${escapeHtml(b.movieTitle)}</h2>
+                <span class="booking-ref-badge">${escapeHtml(b.ref)}</span>
+              </div>
+              <div class="booking-card-meta">
+                <span><strong>${escapeHtml(b.time)}</strong> &bull; ${escapeHtml(b.date)}</span>
+                <span>${escapeHtml(b.screen)}</span>
+                <span>Seats: <strong>${escapeHtml(b.seats.join(", "))}</strong></span>
+              </div>
+              <div class="booking-card-actions">
+                <button type="button" class="btn-primary" data-view-ref="${escapeHtml(b.ref)}">View Details</button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+
+      listEl.querySelectorAll("[data-view-ref]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const booking = bookings.find((b) => b.ref === btn.dataset.viewRef);
+          if (booking) openDetailsModal(booking);
+        });
+      });
+    };
+
+    if (closeDetailsBtn && detailsModal) {
+      closeDetailsBtn.addEventListener("click", () => {
+        detailsModal.hidden = true;
+      });
+    }
+    if (detailsModal) {
+      detailsModal.addEventListener("click", (e) => {
+        if (e.target === detailsModal) detailsModal.hidden = true;
+      });
+    }
+
+    renderBookingsPage();
+  }
+
   // Contact Form (4-state vertical prototype: Empty -> Filled -> Error -> Success)
   function initContactForm() {
     const form = document.getElementById("contact-form");
@@ -729,23 +1133,6 @@
     const emailEl = document.getElementById("contact-email");
     const messageEl = document.getElementById("contact-message");
     const bannerEl = document.getElementById("contact-error-banner");
-
-    const setFieldError = (input, errorId, msg) => {
-      const errEl = document.getElementById(errorId);
-      if (msg) {
-        input.classList.add("has-error");
-        if (errEl) {
-          errEl.textContent = msg;
-          errEl.hidden = false;
-        }
-      } else {
-        input.classList.remove("has-error");
-        if (errEl) {
-          errEl.textContent = "";
-          errEl.hidden = true;
-        }
-      }
-    };
 
     [
       [nameEl, "contact-name-error"],
@@ -767,7 +1154,7 @@
         hasErrors = true;
       }
 
-      if (!emailEl.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+      if (!emailEl.value.trim() || !isValidEmail(emailEl.value.trim())) {
         setFieldError(emailEl, "contact-email-error", "Please enter a valid email address.");
         hasErrors = true;
       }
@@ -803,6 +1190,9 @@
     updateBookingsBadge();
     initNavigation();
     initHomeFilters();
+    initLoginPage();
+    initRegisterPage();
+    initMyBookingsPage();
     initContactForm();
   });
 })();
