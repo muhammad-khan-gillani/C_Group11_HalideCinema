@@ -395,7 +395,15 @@
       const bookBtn = e.target.closest("[data-book-movie]");
       if (bookBtn) {
         const movieId = bookBtn.dataset.bookMovie;
-        openBookingModal(movieId);
+        const movie = MOVIES.find((m) => m.id === movieId);
+        if (!movie) return;
+        const selectedTime = state.cardSelectedTime[movieId] || movie.showtimes[0].time;
+        const params = new URLSearchParams({
+          movie: movieId,
+          date: state.selectedDate,
+          time: selectedTime
+        });
+        window.location.href = `seat-selection.html?${params.toString()}`;
       }
     });
 
