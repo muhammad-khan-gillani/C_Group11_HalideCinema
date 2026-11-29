@@ -1,0 +1,539 @@
+/* Halide Cinema — Payment Page Specific Styles (payment.html)
+   Consistent with checkout.css + global.css design language:
+   Yellow #FFCC00, Black #111, White #FFF, Surface #F7F7F8 */
+
+/* ===== TOP BAND & STEPPER — reused from checkout ===== */
+.checkout-top-band {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 0 22px;
+}
+
+.checkout-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.hold-timer-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--white);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.hold-timer-card.is-warning {
+  background: var(--yellow-soft);
+  border-color: var(--black);
+}
+
+.hold-timer-card.is-expired {
+  background: var(--error-bg);
+  border-color: var(--error);
+}
+
+.hold-timer-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--yellow);
+  border: 1px solid var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--black);
+}
+
+.hold-timer-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.hold-timer-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.hold-timer-value {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--black);
+}
+
+/* ===== LAYOUT — same 2-col grid as checkout ===== */
+.page-section {
+  padding: 28px 0 56px;
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-card,
+.summary-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-card {
+  position: sticky;
+  top: 84px;
+}
+
+.card-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.section-hint {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.section-subcopy {
+  margin: 0 0 20px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ===== PAYMENT METHOD TABS ===== */
+.payment-method-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.pm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1px solid var(--border-strong);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  position: relative;
+  bottom: -1px;
+}
+
+.pm-tab:hover:not(.is-active) {
+  background: var(--white);
+  color: var(--black);
+}
+
+.pm-tab.is-active {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--border);
+  border-bottom-color: var(--white);
+}
+
+/* ===== CARD NUMBER FIELD + NETWORK BADGE ===== */
+.card-number-wrap {
+  position: relative;
+}
+
+.card-num-input {
+  padding-right: 52px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-network-badge {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* ===== CVC FIELD + TOOLTIP ===== */
+.cvc-wrap {
+  position: relative;
+}
+
+.cvc-hint-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.cvc-hint-btn:hover {
+  background: var(--yellow);
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.cvc-tooltip {
+  margin: -4px 0 14px;
+  padding: 10px 12px;
+  background: var(--yellow-soft);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  color: var(--black);
+}
+
+.cvc-tooltip[hidden] {
+  display: none;
+}
+
+.cvc-tooltip strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.cvc-tooltip p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ===== SAVE CARD ===== */
+.save-card-row {
+  margin: 10px 0 18px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.save-card-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--black);
+}
+
+.save-card-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--black);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ===== JAZZCASH PANEL ===== */
+.jazzcash-intro {
+  margin: 0 0 18px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.jazzcash-info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  background: var(--yellow-soft);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  color: var(--black);
+  margin: 4px 0 20px;
+}
+
+.jazzcash-info-box svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ===== PAYMENT ACTIONS (matches checkout-actions) ===== */
+.payment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.payment-submit-btn {
+  padding: 11px 22px;
+  min-width: 190px;
+}
+
+.payment-submit-btn.is-loading {
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* ===== SECURE BADGE ===== */
+.secure-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.secure-badge-row svg {
+  flex-shrink: 0;
+  color: var(--black);
+}
+
+/* ===== GUEST SUMMARY BLOCK (right sidebar) ===== */
+.guest-summary-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.guest-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.guest-summary-row:last-child {
+  border-bottom: none;
+}
+
+.guest-label {
+  font-weight: 600;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.guest-value {
+  color: var(--black);
+  text-align: right;
+  word-break: break-all;
+}
+
+/* Summary card shared styles (mirrors checkout) */
+.summary-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.summary-heading {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.booking-movie-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+}
+
+.booking-thumb {
+  width: 84px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--black);
+  flex-shrink: 0;
+  background: #141416;
+}
+
+.booking-movie-info { min-width: 0; }
+
+.booking-badge-row { margin-bottom: 3px; }
+
+.summary-format-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--white);
+  border: 1px solid var(--black);
+  color: var(--black);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.booking-movie-name {
+  margin: 0 0 2px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.booking-movie-meta {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.receipt-discount {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.total-amount {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.trust-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.trust-list svg {
+  flex-shrink: 0;
+  color: var(--black);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: 20px;
+  }
+
+  .checkout-card,
+  .summary-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .checkout-top-band {
+    padding: 18px 0 16px;
+  }
+
+  .checkout-top-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hold-timer-card {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .page-section {
+    padding: 20px 0 40px;
+  }
+
+  .checkout-card,
+  .summary-card {
+    padding: 18px 16px;
+  }
+
+  .payment-method-tabs {
+    flex-direction: column;
+    border-bottom: none;
+    gap: 6px;
+  }
+
+  .pm-tab {
+    border-radius: var(--radius-sm);
+    border-bottom: 1px solid var(--border-strong);
+    bottom: 0;
+  }
+
+  .pm-tab.is-active {
+    border-bottom-color: var(--black);
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  .payment-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .payment-submit-btn,
+  .payment-actions .btn-secondary {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .booking-movie-bar {
+    flex-wrap: wrap;
+  }
+}
