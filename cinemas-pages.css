@@ -1330,6 +1330,14 @@ main {
 /* Page-specific extensions for Cinemas, Cinema Details, and Showtimes
    Complements styles.css (i263285 Light Mode Design System) without altering index.html */
 
+.nav-links {
+  gap: 16px;
+}
+
+.nav-link {
+  white-space: nowrap;
+}
+
 .card-actions-row {
   margin-top: auto;
   display: flex;
